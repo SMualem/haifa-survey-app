@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1a1817">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>סקירה מוקדמת חיפה</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: field tool, clipboard-plain, used one-handed in sunlight
+   IDEA: the inspector's sheet set: ID card first, then components, flags, photos, score
+   PICTURE: the live form itself; priority stamp always in the top bar
+   COLOUR and TYPE: stone ground, black ink, brick accent; Heebo for Hebrew
+   LAYOUT: one column, sticky top bar, fixed bottom tabs, 48px targets */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--pan:light-dark(#fff,#221f1c);--ink:light-dark(#1a1817,#efebe5);--mute:light-dark(#625c55,#a59d93);--line:light-dark(#d3cec6,#3a3530);--brick:light-dark(#c8371e,#ff6a4d);--ok:light-dark(#2e6b3a,#7fcf8d);--mid:light-dark(#a86400,#f0b24a);--field:light-dark(#fff4d6,#3a3020)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Heebo,Arial,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 max(4vw,12px) 110px}
+.sm{font-size:13px;color:var(--mute)}
+h2{font-size:20px;margin:22px 0 8px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--ink);color:var(--bg)}
+.top .in{max-width:720px;margin:0 auto;padding:10px max(4vw,12px);display:flex;align-items:center;gap:10px;min-height:64px}
+.top .t{flex:1}
+.top b{display:block;font-size:18px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top .sm{color:inherit;opacity:.75}
+.back{min-width:44px;min-height:44px;border-radius:10px;border:1px solid currentColor;background:transparent;color:inherit;font-size:20px;display:none}
+.pill{font-size:14px;font-weight:700;padding:5px 12px;border-radius:999px;white-space:nowrap;background:var(--bg);color:var(--ink)}
+.P-מיידי{background:var(--brick)!important;color:#fff!important}.P-קצר{background:var(--mid)!important;color:#fff!important}.P-שגרתי{background:var(--ok)!important;color:#fff!important}
+</style>
+<div class="top"><div class="in">
+  <button class="back" id="back" aria-label="חזרה לרשימה">→</button>
+  <div class="t"><b id="tt">סקירה מוקדמת של גשרים – חיפה</b><span class="sm" id="ts">SM-MA-HA-26-013 · טופס מהדורה 1.0</span></div>
+  <span class="pill" id="tp" hidden></span>
+</div><div class="conn" id="conn">מתחבר למשרד…</div></div>
+<style>
+.conn{cursor:pointer;max-width:720px;margin:0 auto;padding:0 max(4vw,12px) 6px;font-size:12px;opacity:.85;display:flex;align-items:center;gap:6px}
+.conn::before{content:"";width:8px;height:8px;border-radius:50%;background:#999}
+.conn.on::before{background:#5fd07a}.conn.off::before{background:#ff6a4d}
+.gps{border:1.5px dashed var(--line);border-radius:12px;padding:12px;margin:-2px 0 14px;background:var(--bg)}
+.gps .btn{width:100%}
+.sent{border-radius:14px;padding:14px;margin-top:14px;background:var(--ok);color:#fff}
+.sent.wait{background:var(--mid)}
+</style>
+
+<div class="wrap">
+
+<!-- LIST -->
+<style>
+.prog{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0 12px}
+.prog div{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.prog b{font-size:24px;display:block;line-height:1.1}
+.search{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;background:var(--pan);padding:10px 14px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.chip{min-height:40px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.card{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;width:100%;text-align:start}
+.card b{font-size:16px}
+.card .id{direction:ltr;text-align:right;font-size:12px;color:var(--mute);overflow-wrap:anywhere}
+.st{font-size:12px;padding:3px 10px;border-radius:999px;white-space:nowrap;border:1px solid var(--line)}
+.st.go{background:var(--mid);color:#fff;border-color:transparent}.st.ok{background:var(--ok);color:#fff;border-color:transparent}
+.btn{min-height:48px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--ink);background:transparent;font-weight:700}
+.btn.pri{background:var(--brick);border-color:var(--brick);color:#fff}
+.btn.gh{border-color:var(--line);font-weight:500}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+</style>
+<section id="vList">
+  <div class="prog" id="prog"></div>
+  <input class="search" id="q" type="search" placeholder="חיפוש: שם, מספר מבנה, רחוב">
+  <div class="chips" id="flt"></div>
+  <div id="list"></div>
+  <div class="tools">
+    <button class="btn" id="cpSum">העתקת שורות סיכום לאקסל</button>
+    <button class="btn gh" id="cpDef">העתקת כל הפגמים</button>
+  </div>
+  <p class="sm" id="cpMsg" aria-live="polite"></p>
+  <p class="sm">הרשימה: <span id="brN"></span>מבנים מגיליון "מצאי גשרים" שבטופס האקסל (מתעדכנת מהמשרד). כל שינוי נשמר בטלפון ונשלח למשרד כשיש חיבור. גשר שנסגר נשמר במשרד כקובץ אקסל נפרד בתיקייה "סקירות".</p>
+  <p class="sm" id="ver">גרסה 0.5.1</p>
+</section>
+
+<!-- BRIDGE -->
+<style>
+.sec{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.sec h3{margin:0 0 10px;font-size:17px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.fl{display:block;margin-bottom:12px}
+.fl .lb{display:flex;gap:6px;font-size:14px;color:var(--mute);align-items:baseline}
+.fl .lb i{font-style:normal;font-size:12px;border:1px solid var(--line);border-radius:6px;padding:0 5px;white-space:nowrap}
+.fl input,.fl select,.fl textarea,.in2{display:block;width:100%;margin-top:3px;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;font-size:16px}
+.fl.fld input,.fl.fld select{background:var(--field)}
+.fl.fld .lb i{background:var(--mid);color:#fff;border-color:transparent}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+@media(max-width:460px){.two{grid-template-columns:minmax(0,1fr)}}
+.note{font-size:13px;color:var(--mute);margin:-8px 0 12px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.seg button{min-height:46px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);font-size:15px;font-weight:500;padding:4px}
+.seg button.on{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.seg.sev button.on[data-v="1"],.seg.sev button.on[data-v="2"]{background:var(--ok);border-color:var(--ok);color:#fff}
+.seg.sev button.on[data-v="3"]{background:var(--mid);border-color:var(--mid);color:#fff}
+.seg.sev button.on[data-v="4"],.seg.sev button.on[data-v="5"]{background:var(--brick);border-color:var(--brick);color:#fff}
+.tabs{position:fixed;bottom:0;inset-inline:0;z-index:20;background:var(--pan);border-top:1px solid var(--line)}
+.tabs div{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.tabs button{min-height:60px;border:0;background:transparent;font-size:13px;line-height:1.2;padding:6px 2px;position:relative;color:var(--mute)}
+.tabs button.on{color:var(--ink);font-weight:700;box-shadow:inset 0 3px 0 var(--brick)}
+.tabs button .dt{position:absolute;top:8px;inset-inline-start:calc(50% + 14px);width:9px;height:9px;border-radius:50%;background:var(--brick)}
+.pane{display:none}.pane.on{display:block}
+</style>
+<section id="vBr" hidden>
+  <div class="pane" id="pId"></div>
+  <div class="pane" id="pCo"></div>
+  <div class="pane" id="pFl"></div>
+  <div class="pane" id="pPh"></div>
+  <div class="pane" id="pSc"></div>
+</section>
+
+<style>
+.comp{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-top:10px}
+.comp.imp{border-inline-start:5px solid var(--ink)}
+.ch{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;margin-bottom:10px}
+.ch b{font-size:16px}
+.rt{font-weight:800;font-size:18px;min-width:52px;text-align:center;padding:4px 8px;border-radius:10px;border:2px solid var(--line)}
+.rt.s1,.rt.s2{border-color:var(--ok);color:var(--ok)}.rt.s3{border-color:var(--mid);color:var(--mid)}.rt.s4,.rt.s5{background:var(--brick);border-color:var(--brick);color:#fff}
+.def{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px;background:var(--bg)}
+.def .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:8px}
+.def select,.def textarea{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--pan);padding:8px 10px;font-size:16px}
+.def .lab{font-size:13px;color:var(--mute);margin:8px 0 4px}
+.del{min-height:44px;min-width:44px;border-radius:10px;border:1px solid var(--line);background:transparent;font-size:14px;padding:0 10px}
+.add{margin-top:10px;width:100%;min-height:46px;border-radius:10px;border:1.5px dashed var(--ink);background:transparent;font-weight:700}
+.warn{color:var(--brick);font-size:13px;font-weight:500;margin-top:6px}
+.ph{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.ph img{width:60px;height:60px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.ph label{min-height:44px;display:inline-flex;align-items:center;padding:6px 14px;border:1.5px dashed var(--line);border-radius:10px;font-size:14px;cursor:pointer;background:var(--pan)}
+.ph input{display:none}
+.big{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:14px}
+.big div{border-radius:14px;padding:14px;background:var(--pan);border:1px solid var(--line)}
+.big b{display:block;font-size:clamp(30px,9vw,44px);line-height:1.05;font-weight:800}
+.chk{list-style:none;padding:0;margin:0}
+.chk li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.chk li:first-child{border-top:0}
+.chk .bad{color:var(--brick);font-weight:700}.chk .good{color:var(--ok);font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:7px 4px;border-top:1px solid var(--line)}
+td.n{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700;direction:ltr}
+.grid15{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.grid15 div{border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center;font-size:12px;color:var(--mute)}
+.grid15 b{display:block;font-size:16px;color:var(--ink)}
+.flag{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.flag:first-of-type{border-top:0}
+.alert{background:var(--brick);color:#fff;border-radius:14px;padding:14px;margin-top:14px;font-weight:700}
+</style>
+</div>
+
+<nav class="tabs" id="tabs" hidden><div>
+  <button data-p="pId">תעודת<br>זהות</button>
+  <button data-p="pCo">רכיבים<br>ופגמים</button>
+  <button data-p="pFl">דגלים<br>אדומים</button>
+  <button data-p="pPh">תמונות<br>כלליות</button>
+  <button data-p="pSc">ציון<br>ובקרה</button>
+</div></nav>
+
+<script>
+{
+const DATA={"br": [], "de": [[1, "02.03", "סדקים בבטון מזוין שעלולים להשפיע על היציבות (כפיפה, גזירה)"], [1, "02.05", "סדקים בבטון דרוך"], [1, "02.01", "גומות קילוף (שברים) וזיון חשוף"], [1, "02.02", "הפרדות שכבתית"], [1, "01.01", "קורוזיה בזיון או בפלדה"], [1, "02.07", "משקעים לבנים (זילות סיד)"], [1, "15.01", "נזילות או חלחול"], [1, "14.01", "פגיעה מכאנית (פגיעת רכב)"], [1, "17.01", "נגיפה נראית"], [1, "02.04", "סדקים בבטון מזוין שאינם משפיעים על היציבות"], [1, "02.06", "מערכת כבלי או גדילי הדריכה"], [1, "01.02", "אובדן (הפחתת) חתך בפלדה"], [1, "01.05", "סדיקה בפלדה"], [1, "06.01", "נזקי צמחייה מבניים"], [1, "06.02", "צמחייה כללי"], [2, "02.03", "סדקים בבטון מזוין"], [2, "02.01", "גומות קילוף (שברים) וזיון חשוף"], [2, "01.01", "קורוזיה בזיון"], [2, "07.04", "הטיה או סיבוב"], [2, "14.01", "פגיעה מכאנית (פגיעת רכב)"], [2, "02.04", "סדקים בבטון מזוין שאינם משפיעים על היציבות"], [2, "02.02", "הפרדות שכבתית"], [2, "06.01", "נזקי צמחייה מבניים"], [2, "06.02", "צמחייה כללי"], [2, "17.01", "פגם אחר"], [3, "02.03", "סדקים בבטון מזוין"], [3, "02.01", "גומות קילוף (שברים)"], [3, "11.04", "נזילות דרך תפרים מבניים"], [3, "02.07", "משקעים לבנים"], [3, "07.02", "תזוזה דיפרנציאלית"], [3, "07.04", "סיבוב או הטיה"], [3, "02.04", "סדקים בבטון מזוין שאינם משפיעים על היציבות"], [3, "02.02", "הפרדות שכבתית"], [3, "04.02", "נזקים לכיחול האבנים"], [3, "04.07", "נזקי גוף במבני אבן"], [3, "06.01", "נזקי צמחייה מבניים"], [3, "06.02", "צמחייה כללי"], [3, "14.01", "פגיעה מכאנית"], [3, "17.01", "פגם אחר"], [4, "07.05", "חתירה"], [4, "07.01", "שקיעת מבנה"], [4, "07.02", "הזזה דיפרנציאלית"], [4, "07.07", "שקיעת קרקע סביב יסודות"], [4, "06.01", "נזקי צמחייה מבניים"], [4, "06.02", "צמחייה כללי"], [4, "14.01", "פגיעה מכאנית"], [4, "17.01", "פגם אחר"], [5, "13.01", "משקעים, לכלוך וסחף סביב הסמך"], [5, "13.03", "תושבות בטון"], [5, "13.11", "סדיקה או קריעה של הניאופרן"], [5, "13.12", "תפיחה (כרס)"], [5, "13.14", "החלקת הסמך"], [5, "13.15", "הזזה מפעולת גזירה"], [5, "13.16", "התרוממות (סמך שלא יושב)"], [5, "01.01", "קורוזיה בסמך פלדה"], [5, "13.10", "סימני בליה או התיישנות החומר"], [5, "06.01", "נזקי צמחייה מבניים"], [5, "06.02", "צמחייה כללי"], [5, "14.01", "פגיעה מכאנית"], [5, "17.01", "פגם אחר"], [6, "02.18", "פגמים במעצורי גזירה מבטון"], [6, "01.10", "פגמים במעצורי גזירה מפלדה"], [6, "06.01", "נזקי צמחייה מבניים"], [6, "06.02", "צמחייה כללי"], [6, "14.01", "פגיעה מכאנית"], [6, "17.01", "פגם אחר"], [7, "11.00", "מרווח תפקוד (פתיחה או סגירה חריגה)"], [7, "11.01", "נזילות בתפרים"], [7, "11.03", "הצטברות לכלוך ומשקעים"], [7, "11.05", "ריבוד אספלט בסמוך לתפר"], [7, "11.11", "פרופיל נאופרן או אטם"], [7, "11.12", "פרופיל פלדה ומערך העיגון"], [7, "11.21", "היפרדות בין התפר לאספלט הדרך"], [7, "06.01", "נזקי צמחייה מבניים"], [7, "06.02", "צמחייה כללי"], [7, "14.01", "פגיעה מכאנית"], [7, "17.01", "פגם אחר"], [8, "01.01", "שיתוך"], [8, "01.03", "רכיבי חיבור (עיגון רופף)"], [8, "05.03", "פגמים בגילוון"], [8, "14.01", "פגיעה מכאנית (קטע חסר או שבור)"], [8, "02.01", "גומות קילוף (שברים) וזיון חשוף במעקה בטון"], [8, "05.01", "פגמים בצבעים וציפויי מגן"], [8, "06.01", "נזקי צמחייה מבניים"], [8, "06.02", "צמחייה כללי"], [8, "17.01", "פגם אחר"], [9, "02.04", "סדקים בבטון מזוין"], [9, "02.01", "גומות קילוף (שברים) וזיון חשוף"], [9, "02.02", "הפרדות שכבתית (חלקים שעלולים ליפול)"], [9, "06.01", "נזקי צמחייה מבניים"], [9, "06.02", "צמחייה כללי"], [9, "14.01", "פגיעה מכאנית"], [9, "17.01", "פגם אחר"], [10, "09.02", "הכתמה"], [10, "09.03", "נזק מבני"], [10, "09.04", "חורי ניקוז ומוצאים"], [10, "15.01", "נזילות או חלחול"], [10, "15.02", "הרטבת משטחים"], [10, "09.01", "חתך פעיל (ניקוז חסום)"], [10, "06.01", "נזקי צמחייה מבניים"], [10, "06.02", "צמחייה כללי"], [10, "14.01", "פגיעה מכאנית"], [10, "17.01", "פגם אחר"], [11, "03.04", "נזק בעיגון של חיפוי"], [11, "03.12", "סדקים בגוף החיפויים"], [11, "05.02", "פגמים בצבעים וציפויי מגן על בטון"], [11, "05.01", "פגמים בצבעים וציפויי מגן על פלדה"], [11, "06.01", "נזקי צמחייה מבניים"], [11, "06.02", "צמחייה כללי"], [11, "14.01", "פגיעה מכאנית"], [11, "17.01", "פגם אחר"], [12, "08.01", "חתירה"], [12, "08.02", "סחף וצמחיית אפיק"], [12, "08.03", "יציבות גדות"], [12, "08.04", "ציפוי דפנות וקרקעית"], [12, "06.01", "נזקי צמחייה מבניים"], [12, "06.02", "צמחייה כללי"], [12, "14.01", "פגיעה מכאנית"], [12, "17.01", "פגם אחר"], [13, "10.10", "סדקי אורך ורוחב"], [13, "10.13", "בורות"], [13, "10.16", "דחיקה"], [13, "10.20", "ריצוף"], [13, "10.21", "אבני שפה"], [13, "06.01", "נזקי צמחייה מבניים"], [13, "06.02", "צמחייה כללי"], [13, "14.01", "פגיעה מכאנית"], [13, "17.01", "פגם אחר"], [14, "10.08", "סדקי השתקפות התפר (מדרגה מול התפר)"], [14, "12.01", "יציבות הסוללה (שקיעה בכניסה לגשר)"], [14, "06.01", "נזקי צמחייה מבניים"], [14, "06.02", "צמחייה כללי"], [14, "14.01", "פגיעה מכאנית"], [14, "17.01", "פגם אחר"], [15, "12.01", "יציבות הסוללה"], [15, "12.02", "ציפוי הסוללה"], [15, "07.07", "שקיעת קרקע סביב יסודות"], [15, "06.01", "נזקי צמחייה מבניים"], [15, "06.02", "צמחייה כללי"], [15, "14.01", "פגיעה מכאנית"], [15, "17.01", "פגם אחר"]], "fz": [[199658, 748387, 199622, 199694], [199720, 748137, 199659, 199780], [199865, 747887, 199796, 199934], [200101, 747637, 199990, 200212], [200357, 747387, 200195, 200520], [200588, 747137, 200373, 200804], [200786, 746887, 200553, 201019], [200976, 746637, 200769, 201183], [201120, 746387, 200973, 201267], [201306, 746137, 201154, 201457], [201491, 745887, 201391, 201592], [201678, 745637, 201620, 201736], [201834, 745387, 201818, 201850], [202007, 745137, 201979, 202036], [202186, 744887, 202138, 202234], [202384, 744637, 202334, 202435], [202599, 744387, 202517, 202681], [202773, 744137, 202675, 202871], [202905, 743887, 202824, 202986], [203072, 743637, 203028, 203116], [203219, 743387, 203135, 203304], [203400, 743137, 203318, 203482], [203584, 742887, 203505, 203663], [203714, 742637, 203636, 203792], [203955, 742387, 203867, 204044], [204287, 742137, 204229, 204345], [204524, 741887, 204464, 204583], [204749, 741637, 204697, 204801], [204967, 741387, 204916, 205018], [205190, 741137, 205155, 205225], [205382, 740887, 205333, 205431], [205607, 740637, 205574, 205640], [205778, 740387, 205723, 205832], [205905, 740137, 205822, 205987], [206146, 739887, 206075, 206217], [206316, 739637, 206263, 206369], [206542, 739387, 206471, 206613], [206794, 739137, 206718, 206870], [207067, 738887, 206996, 207138], [207316, 738637, 207237, 207395], [207578, 738387, 207505, 207651], [207782, 738144, 207744, 207819]]};
+// רשימת המבנים והמילוי מהמצאי מגיעים מהשרת אחרי כניסה עם קוד, ונשמרים בטלפון (INV_KEY)
+const INV_KEY='haifa-inv';let INV={v:'',list:[],pre:{}};try{INV=Object.assign(INV,JSON.parse(localStorage.getItem(INV_KEY)||'{}'))}catch(e){}
+let BR=[];const setBR=()=>{BR=(INV.list||[]).map(r=>({id:r[0],n:r[1],d:r[2],k:r[3],u:r[4]}))};setBR();
+const DEF={};DATA.de.forEach(([c,code,t])=>{(DEF[c]=DEF[c]||[]).push([code,t])});
+const L={
+ class:['גשר כביש','גשר הולכי רגל','מעבר תחתי','מובל או גשרון רב-תאי'],road:['עורק ראשי','עורק משני','מאסף','מקומי'],
+ emerg:['ציר חירום','ציר פינוי','לא'],use:['רכב','מסילת רכבת','הולכי רגל','תשתיות','נחל','תעלת ניקוז','אחר'],bypass:['אפשרי','לא אפשרי'],
+ deck:['טבלה מקשית יצוקה באתר','טבלה וקורות יצוקות באתר','קורות AASHTO, קרומים ויציקה משלימה','קורות AASHTO ויציקה משלימה','קורות תעלה, קרומים ויציקה משלימה','קורות תעלה ויציקה משלימה','קמץ הפוך ויציקה משלימה','קורות פלדה ויציקה משלימה','ארגז','קשת','מקטעים טרומיים','מקטעים יצוקים באתר','אחר'],
+ abut:['קורת ספסל','קורת ספסל בשילוב קיר קרקע משוריינת','קורת ספסל בשילוב קיר תומך','קיר דיפון (עם או ללא עוגנים)','קיר נציב טרומי','קיר נציב יצוק באתר','אחר'],
+ pier:['מסגרת רוחבית עם קורה סמויה','מסגרת רוחבית תחתונה','עמוד בודד','עמודים בודדים','קירות','אחר'],
+ bear:['סמכים אלסטומריים','Pot Bearings','Spherical bearings','Disk Bearings','אין סמכים (מונוליטי)','אחר'],
+ joint:['Rubber Cushion Seals','Compression Seals','תפרים מודולריים Modular Strip Seals','תפרים טמונים Buried Joints','תפרי אספלט פלג Asphalt Plug Joints','תפרי אצבעות Finger Joints','אין תפרים','אחר'],
+ yn:['כן','לא'],ynp:['כן','לא','חלקי'],wx:['בהיר','מעונן','גשום','אחר'],imp:['1','2','3'],
+ sv:['חמזה דחלה','אברהים בולוס',"נור נג'מי",'רועי בראשי','טל מועלם','כפיר מזרחי','עזרא מועלם']
+};
+// [code,label,type,list,field-filled]
+const ID=[
+ ['זיהוי',[['1.1','מספר המבנה (ID)','ro'],['1.2','שם המבנה','t'],['1.4','תיאור כללי (מילולי)','ta'],['1.6','שייך לכביש (מספר כביש)','t'],['1.10','קואורדינטה צפונית N (ITM)','n'],['1.11','קואורדינטה מזרחית E (ITM)','n']]],
+ ['פרטי הסקירה',[['ס-1','תאריך הסקירה המוקדמת','d',null,1],['ס-2','שם הסוקר','l','sv',1],['ס-3','מזג אוויר','l','wx',1]]],
+ ['חשיבות המבנה וסיכון סיסמי (לחישוב הציון)',[['ס-5','מרחק מקו המרכז של העתק יגור (מ׳)','n'],['ס-6','בתוך תחום אי-הוודאות של העתק יגור, או עד 200 מ׳ מגבולותיו','l','yn'],['ס-7','חשיבות המבנה I (1 = גבוהה, 3 = נמוכה)','l','imp']]],
+ ['סיווג',[['2.1','קבוצת סיווג ראשית','l','class'],['2.2','קבוצת סיווג משנית','t'],['2.3','סיווג תפקוד תנועתי (סיווג הדרך בעיר)','l','road'],['2.4','סיווג חירום (ציר חירום או פינוי)','l','emerg']]],
+ ['שימוש והיסטוריה',[['3.1','שנת בנייה (ריק = לא ידועה)','n'],['3.2','שנת שיקום אחרון','n'],['3.3','שימוש עיקרי מעל','l','use'],['3.6','מספר נתיבים מעל ("-" בגשר הולכי רגל)','t'],['3.8','שימוש עיקרי מתחת','l','use'],['3.11','מספר נתיבים מתחת','n'],['3.16','מעקף בדרכים קיימות','l','bypass']]],
+ ['מידות',[['4.1','מספר מפתחים','n'],['4.3','אורך מבנה כללי (מ׳)','n'],['4.21','ערך שילוט מגבלת גובה קיים בפועל (מ׳)','n',null,1]]],
+ ['מבנה',[['5.1','מספר סוגי מבנה עליון / מיסעה (ספרה אחת)','n'],['5.2','סיווג מבנה עליון / מיסעה (לפי המפתחים)','l','deck'],['5.4','סיווג נציב קצה 1','l','abut'],['5.5','סיווג נציב קצה 2','l','abut'],['5.6','מספר סוגי נציבי ביניים','n'],['5.7','סיווג נציבי ביניים','l','pier'],['5.9','סוג סמכים','l','bear'],['5.10','סוג תפרים','l','joint']]],
+ ['עומסים',[['7.8','שילוט הגבלת עומס על המבנה','l','yn',1]]],
+ ['היסטוריית אחזקה',[['10.1','Condition PIav מהסקירה המלאה האחרונה (ריק = אין סקירה)','n'],['10.2','Condition PIcrit מהסקירה המלאה האחרונה','n'],['13.2','תאריך ביצוע סקירה ראשונית','d'],['13.3','שנת / תאריך הסקירה השגרתית האחרונה','t'],['מצ-1','גיל המבנה (טווח שנים, מהמצאי)','t'],['מצ-2','הערות מהמצאי','ta']]]
+];
+const CO=[[1,'מבנה עליון: מיסעה, קורות, טבלה','גבוהה מאוד'],[2,'עמודים, נציבי ביניים וקורות ראש','גבוהה מאוד'],[3,'נציבי קצה וקירות כנף','גבוהה'],[4,'יסודות (לפי סימנים)','גבוהה'],[5,'סמכים ומשטחי השענה','גבוהה'],[6,'שיני גזירה','גבוהה'],[7,'תפרי התפשטות','גבוהה'],[8,'מעקות','גבוהה'],[9,'קירות מצח וכרכובים','גבוהה'],[10,'ניקוז ואיטום','בינונית'],[11,'ציפויים וחיפויים','בינונית'],[12,'ערוץ והגנות (מעל נחל בלבד)','בינונית'],[13,'מיסעה ומדרכות על הגשר','בינונית'],[14,'פלטות גישה ומילוי ברמפות','בינונית'],[15,'מדרונות, סוללות וקרקע סביב נציבים','נמוכה']];
+const IMP={'גבוהה מאוד':{red:0,eif:2,f0:0,f1:0},'גבוהה':{red:0,eif:1.5,f0:.3,f1:.075},'בינונית':{red:1,eif:1.2,f0:.6,f1:.15},'נמוכה':{red:2,eif:1,f0:1.2,f1:.3}};
+const EXT=['A','C','E'],EXA={A:0,C:.3,E:.7};
+const MP=[null,['שגרתי','שגרתי','שגרתי'],['שגרתי','שגרתי','שגרתי'],['טווח קצר','טווח קצר','שגרתי'],['מיידי','טווח קצר','טווח קצר'],['מיידי','מיידי','מיידי']];
+const SDIV=1.2*1.1*1.5*1.1; // מכפלת המקדמים המקסימליים (K_u 1.32 × K_s 1.65) – S בסולם 0–100
+const FLAGS=['עיוות, שקיעה או הטיה שנראים בעין במבנה העליון או בנציבים','מיסעה שזזה מהסמך או לא יושבת עליו','חתירה שחושפת יסוד','בטון או חלקים שעלולים ליפול על כביש, מדרכה או מסילה פעילים','סכנה בטיחותית'];
+const GP=[['P1','מבט כללי 1 – המבנה כולו מצד אחד, עם הסביבה (התמונה המובילה)',1,1],['P2','מבט כללי 2 – המבנה כולו מהצד השני',1,1],['P3','חזית 1',1,1],['P4','חזית 2',1,1],['P5','המשך חזית – בגשר ארוך',1,0],['P6','נציב קצה טיפוסי, מרחוק',1,0],['P7','נציב ביניים טיפוסי, אם קיים',1,0],['P8','מבט על המיסעה לאורך הגשר',1,0],['P9','מעקה טיפוסי',1,1],['P10','פנים המבנה – תמונה פנימית של התא',0,1]];
+
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const num=v=>v===''||v==null||isNaN(+v)?null:+v;
+let DB={};try{DB=JSON.parse(localStorage.getItem('haifa-early-v1')||'{}')}catch(e){}
+let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('haifa-early-v1',JSON.stringify(DB))}catch(e){}},200)};
+
+// photos in IndexedDB (memory fallback)
+const MEM={};let idb=null;
+try{const rq=indexedDB.open('haifa-photos',1);rq.onupgradeneeded=()=>rq.result.createObjectStore('p');rq.onsuccess=()=>{idb=rq.result;hydrate()}}catch(e){}
+const putPh=(k,v)=>{MEM[k]=v;try{idb&&idb.transaction('p','readwrite').objectStore('p').put(v,k)}catch(e){}};
+const delPh=k=>{delete MEM[k];try{idb&&idb.transaction('p','readwrite').objectStore('p').delete(k)}catch(e){}};
+function hydrate(){try{const s=idb.transaction('p').objectStore('p'),r=s.openCursor();r.onsuccess=()=>{const c=r.result;if(c){MEM[c.key]=c.value;c.continue()}else if(cur)renderPane()}}catch(e){}}
+function shrink(file,cb){const img=new Image(),u=URL.createObjectURL(file);img.onload=()=>{const s=Math.min(1,1280/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.75))};img.onerror=()=>URL.revokeObjectURL(u);img.src=u}
+
+function rec(id){
+  if(!DB[id]){const b=BR.find(x=>x.id===id)||{n:'',d:''},pre=(INV.pre||{})[id]||{},f={};
+    // מילוי מהמצאי – אותם ערכים שהטופס ממלא (עמודה "ערך במצאי"), רק לשדות שיש באפליקציה
+    ID.forEach(([,fs])=>fs.forEach(([k])=>{if(pre[k]!=null&&pre[k]!=='')f[k]=String(pre[k])}));
+    if(!f['1.2'])f['1.2']=b.n;if(!f['1.4']&&b.d)f['1.4']=b.d;
+    f['1.1']=id;f['ס-1']=today();
+    DB[id]={f,cs:{},df:[],fl:{},rp:{},gp:{},idOk:false,t:0}}
+  return DB[id];
+}
+const started=r=>r&&(r.idOk||r.closed||r.df.length||Object.keys(r.cs).length);
+
+// ===== GPS → ITM (WGS84 → Israel 1993 Helmert, EPSG "Israel 1993 to WGS 84 (2)" inverse → Israeli TM) =====
+function toITM(lat,lon){const R=Math.PI/180,a=6378137,fw=1/298.257223563,fg=1/298.257222101;
+ let e2=fw*(2-fw),p=lat*R,l=lon*R,Nv=a/Math.sqrt(1-e2*Math.sin(p)**2);
+ const xw=Nv*Math.cos(p)*Math.cos(l)-23.772,yw=Nv*Math.cos(p)*Math.sin(l)-17.49,zw=Nv*(1-e2)*Math.sin(p)-17.859,S=R/3600,rx=.3132*S,ry=1.85274*S,rz=-1.67299*S,k=1/(1-5.4262e-6);
+ const X=k*(xw-rz*yw+ry*zw),Y=k*(rz*xw+yw-rx*zw),Z=k*(-ry*xw+rx*yw+zw);
+ e2=fg*(2-fg);l=Math.atan2(Y,X);const P=Math.hypot(X,Y);p=Math.atan2(Z,P*(1-e2));
+ for(let i=0;i<6;i++){Nv=a/Math.sqrt(1-e2*Math.sin(p)**2);p=Math.atan2(Z+e2*Nv*Math.sin(p),P)}
+ const k0=1.0000067,lat0=31.7343936111111*R,lon0=35.2045169444444*R,FE=219529.584,FN=626907.39,n=fg/(2-fg),A=a/(1+n)*(1+n*n/4+n**4/64),ep=Math.sqrt(e2);
+ const al=[0,n/2-2*n*n/3+5*n**3/16,13*n*n/48-3*n**3/5,61*n**3/240];
+ const tc=q=>Math.sinh(Math.atanh(Math.sin(q))-ep*Math.atanh(ep*Math.sin(q)));
+ const fwd=(q,dl)=>{const t=tc(q),xi=Math.atan2(t,Math.cos(dl)),eta=Math.atanh(Math.sin(dl)/Math.sqrt(1+t*t));let x=xi,y=eta;for(let j=1;j<4;j++){x+=al[j]*Math.sin(2*j*xi)*Math.cosh(2*j*eta);y+=al[j]*Math.cos(2*j*xi)*Math.sinh(2*j*eta)}return[A*x,A*y]};
+ const [x,y]=fwd(p,l-lon0),[x0]=fwd(lat0,0);
+ return{E:Math.round(FE+k0*y),N:Math.round(FN+k0*(x-x0))}}
+// distance to the Yagur fault (digitised GSI fig. 5): centreline, and uncertainty zone (0 inside)
+function fault(E,N){const F=DATA.fz;
+ const seg=(pts)=>{let m=Infinity;for(let i=1;i<pts.length;i++){const[ax,ay]=pts[i-1],[bx,by]=pts[i],dx=bx-ax,dy=by-ay,t=Math.max(0,Math.min(1,((E-ax)*dx+(N-ay)*dy)/(dx*dx+dy*dy||1)));m=Math.min(m,Math.hypot(E-ax-t*dx,N-ay-t*dy))}return m};
+ const cl=F.map(f=>[f[0],f[1]]),poly=[...F.map(f=>[f[2],f[1]]),...F.slice().reverse().map(f=>[f[3],f[1]])];
+ let ins=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[xi,yi]=poly[i],[xj,yj]=poly[j];if((yi>N)!==(yj>N)&&E<(xj-xi)*(N-yi)/(yj-yi)+xi)ins=!ins}
+ const zd=ins?0:seg([...poly,poly[0]]);return{d:Math.round(seg(cl)),zone:zd<=200}}
+
+// ===== office sync: Google Drive through the office Apps Script (project/APP/server/Code.gs) =====
+// כתובת השרת (Web App של Apps Script בחשבון המשרד). נקבעת אחרי הפריסה.
+const API='https://script.google.com/macros/s/AKfycbwl-PRyFVnxaiLNUM4jgnr2dtCIJRNKWYo5Nmpxafk2BQqpLS0ngk6hRKJpn36IK3kR/exec';
+let me=null;const REM={};let conn='wait';
+const CODE_KEY='haifa-code';
+const code=()=>localStorage.getItem(CODE_KEY)||'';
+function setConn(s){conn=s;const c=$('conn');c.className='conn '+(s==='on'?'on':s==='off'?'off':'');
+  c.textContent=s==='on'?'מחובר למשרד'+(me?' · '+me:'')+' – גשר שנסגר נשלח מיד':s==='off'?'לא מחובר למשרד – הנתונים נשמרים בטלפון ויישלחו כשיהיה חיבור. '+why+' (לחיצה לבדיקה חוזרת)':s==='slow'?'החיבור למשרד איטי – הנתונים נשמרים בטלפון':'מתחבר למשרד…'}
+const clone=o=>JSON.parse(JSON.stringify(o));
+async function api(a,body,ms=60000){
+  const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms);
+  try{const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({a,code:code()},body||{})),headers:{'Content-Type':'text/plain;charset=utf-8'},signal:ctl.signal,redirect:'follow'});
+    const j=await r.json();if(!j.ok){const e=new Error(j.err||'server');e.code=j.err;throw e}return j}
+  finally{clearTimeout(to)}}
+function mergeRemote(){let ch=false;
+  for(const id in REM){const v=REM[id],l=DB[id];if(!l||(!l.dirty&&(v.t||0)>(l.t||0))){DB[id]=Object.assign(clone(v),{dirty:false});ch=true}}
+  if(!ch)return;save();if(!cur)renderList();else{$('tt').textContent=DB[cur].f['1.2']||cur;renderPane()}}
+const syncing={},syncT={};
+function queue(id,ms=4000){clearTimeout(syncT[id]);syncT[id]=setTimeout(()=>sync(id),ms)}
+const phKeys=r=>[...r.df.flatMap(d=>d.ph||[]),...Object.values(r.gp||{})];
+async function sync(id){const r=DB[id];if(!r||!r.dirty||!me)return showSync();
+  if(syncing[id]){queue(id,2000);return}syncing[id]=true;const t0=r.t;
+  try{
+    r.ax=r.ax||{};
+    for(const k of phKeys(r))if(!r.ax[k]&&MEM[k]){const res=await api('photo',{id,key:k.replace(/\|/g,'_'),name:r.f['1.2']||'',data:MEM[k]},120000);r.ax[k]=res.fileId;save()}
+    const body=clone(r);delete body.dirty;delete body.err;delete body.xs;body.id=id;
+    const res=await api('save',{id,rec:body},120000);
+    REM[id]=body;if(conn!=='on')ok();
+    if(DB[id]){if(res.xlsx)DB[id].xs={file:res.xlsx,S:res.S,P:res.P,at:Date.now()};if(DB[id].t===t0){DB[id].dirty=false;DB[id].err=''}}save();
+  }catch(e){r.err=e&&e.code==='code'?'קוד הכניסה לא תקין – יש לפנות למשרד':'השליחה נכשלה, ננסה שוב';if(e&&e.code==='code'){me=null;why='קוד הכניסה לא תקין.';setConn('off')}save()}
+  syncing[id]=false;showSync();if(DB[id]&&DB[id].dirty&&DB[id].t!==t0)queue(id)}
+function flushAll(){for(const id in DB)if(DB[id].dirty)sync(id)}
+function showSync(){if(cur&&pane==='pSc')rSc();if(!cur)renderList()}
+addEventListener('online',()=>{if(!me)connect();else{flushAll();pull()}});setInterval(()=>{if(me){flushAll();pull()}},60000);
+let why='';
+async function pull(){try{const j=await api('list',null,30000);j.recs.forEach(v=>{if(v&&typeof v.id==='string')REM[v.id]=v});ok();mergeRemote()}catch(e){if(e&&e.code==='code'){me=null;why='קוד הכניסה לא תקין.';setConn('off')}}}
+async function connect(){
+  if(API.startsWith('__')){why='כתובת השרת לא הוגדרה.';setConn('off');return}
+  if(!code()){why='יש להזין קוד כניסה.';setConn('off');return}
+  setConn('wait');const to=setTimeout(()=>{if(conn!=='on')setConn('slow')},10000);
+  try{const j=await api('hello',null,20000);me=j.name;clearTimeout(to);ok();await loadInv(j.inv);await pull();flushAll()}
+  catch(e){clearTimeout(to);why=e&&e.code==='code'?'קוד הכניסה לא תקין.':!navigator.onLine?'אין קליטה.':'השרת לא זמין.';setConn('off')}
+}
+async function loadInv(v){if(v&&v===INV.v&&BR.length)return;
+  try{const j=await api('inv',null,60000);if(!j.list||!j.list.length)return;INV={v:j.v||'',list:j.list,pre:j.pre||{}};
+    try{localStorage.setItem(INV_KEY,JSON.stringify(INV))}catch(e){}setBR();if(!cur)renderList()}catch(e){}}
+function ok(){why='';setConn('on')}
+function askCode(){const c=prompt('קוד הכניסה שקיבלתם מהמשרד (6 ספרות):',code());if(c==null)return false;localStorage.setItem(CODE_KEY,c.trim());return true}
+connect();
+$('conn').addEventListener('click',()=>{if(!code()||why.includes('קוד')){if(!askCode())return}connect()});
+function phSrc(r,k){return MEM[k]||''}
+
+// ===== calculation, same as sheets רכיבים / ציון of the Excel form =====
+function calc(r){
+  const f=r.f,comps=CO.map(([n,name,imp])=>{
+    const st=r.cs[n]||'',ds=r.df.filter(d=>d.c===n),I=IMP[imp];
+    const sevs=ds.map(d=>d.s).filter(Boolean);
+    let H=null,Q=null,rt=st,K=null,M=null,N=null;
+    if(st==='נבדק'){H=ds.length?Math.max(1,...sevs,1):1;
+      Q=ds.length?Math.max(1,...ds.filter(d=>d.s===H).map(d=>EXT.indexOf(d.e)+1),0)||1:1;
+      if(ds.length&&!ds.some(d=>d.s===H))Q=1;
+      rt=EXT[Q-1]+H;K=H+EXA[EXT[Q-1]];const F=I.f0-(K-1)*I.f1;M=Math.max(1,K-F);N=Math.max(1,H-I.red)}
+    return{n,name,imp,st,cnt:ds.length,H,rt,K,M,N,eif:I.eif}});
+  const Ns=comps.map(c=>c.N).filter(v=>v!=null),c16=Ns.length?Math.max(...Ns):0;
+  const c17=comps.slice(0,9).filter(c=>c.H>=3).length;
+  const C=Math.max(1,(c17>=3&&c16<4)?c16+1:c16);
+  const Iv=num(f['ס-7']);
+  const autoFlag=comps.slice(0,9).some(c=>c.H===5);
+  const red=autoFlag||FLAGS.some((_,i)=>r.fl[i+2]==='כן');
+  const P=red?'מיידי':Iv?MP[C][Iv-1]:'';
+  const chk=comps.filter(c=>c.st==='נבדק');
+  const sw=chk.reduce((a,c)=>a+c.eif,0),SCSav=sw?chk.reduce((a,c)=>a+c.eif*c.M,0)/sw:null;
+  const nv12=comps[0].st==='לא נראה'||comps[1].st==='לא נראה';
+  const crit=(nv12?comps.slice(0,9):comps.slice(0,2)).map(c=>c.M).filter(v=>v!=null);
+  const SCScrit=crit.length?Math.max(...crit):0;
+  const PI=x=>Math.max(0,100-2*(x*x+6.5*x-7.5));
+  const PIav=SCSav==null?null:PI(SCSav),PIcrit=SCScrit?PI(SCScrit):null;
+  const pis=[PIav,PIcrit].filter(v=>v!=null),Dcond=pis.length?100-Math.min(...pis):null;
+  const Dimp=Iv?50*(3-Iv):null;
+  const pv=[num(f['10.1']),num(f['10.2'])].filter(v=>v!=null),prev=pv.length>0;
+  const Dprev=prev?100-Math.min(...pv):Dcond;
+  const kprev=prev?1:1.2,nv=comps.slice(0,9).filter(c=>c.st==='לא נראה').length,knv=nv>=2?1.1:1,Ku=kprev*knv;
+  const s5=num(f['ס-5']);
+  const kf=f['ס-6']==='כן'?1.5:s5==null?1:s5<=1000?1.3:s5<=3000?1.1:1;
+  const y=num(f['3.1']),ka=y==null?1.05:y<1980?1.1:1,Ks=kf*ka;
+  const S=(Dcond!=null&&Dimp!=null&&Dprev!=null)?Math.round((.5*Dcond+.25*Dimp+.25*Dprev)*Ku*Ks/SDIV*10)/10:null;
+  const ck=[
+    ['רכיבים שלא נבחר להם מצב',comps.filter(c=>!c.st).length,'pCo'],
+    ['שורות פגם חסרות (קוד, חומרה או היקף)',r.df.filter(d=>!d.k||!d.s||!d.e).length,'pCo'],
+    ['פגם 17.01 בלי תיאור',r.df.filter(d=>d.k==='17.01'&&!(d.t||'').trim()).length,'pCo'],
+    ['פגם בחומרה 3 ומעלה בלי תמונה',r.df.filter(d=>d.s>=3&&!(d.ph||[]).length).length,'pCo'],
+    ['רכיבים עם פגמים שלא סומנו "נבדק"',comps.filter(c=>c.cnt&&c.st!=='נבדק').length,'pCo'],
+    ['שדות חסרים לחישוב (ס-5, ס-6, ס-7)',['ס-5','ס-6','ס-7'].filter(k=>!f[k]).length,'pId']
+  ];
+  const full=ck.every(c=>!c[1]);
+  return{comps,C,c16,c17,Iv,red,autoFlag,P,SCSav,SCScrit,PIav,PIcrit,Dcond,Dimp,prev,Dprev,kprev,nv,knv,Ku,kf,ka,Ks,S,nv12,ck,full};
+}
+async function nameOf(id){return typeof id==='string'?id:''}
+const pcls=p=>p?'P-'+(p==='טווח קצר'?'קצר':p):'';
+const fx=(v,d=1)=>v==null?'—':(+v).toFixed(d);
+
+// ===== list =====
+let flt='הכל';
+const FL=['הכל','לא נסקר','בתהליך','נשלח למשרד','מיידי'];
+function stateOf(id){const r=DB[id];if(!started(r))return'לא נסקר';return r.closed?'נשלח למשרד':'בתהליך'}
+function renderList(){
+  const q=$('q').value.trim().toLowerCase();
+  $('flt').innerHTML=FL.map(x=>`<button class="chip${x===flt?' on':''}" data-f="${x}">${x}</button>`).join('');
+  let rows=BR.filter(b=>!q||(b.n+' '+b.id+' '+b.d).toLowerCase().includes(q));
+  rows=rows.filter(b=>{if(flt==='הכל')return true;if(flt==='מיידי')return started(DB[b.id])&&calc(DB[b.id]).P==='מיידי';return stateOf(b.id)===flt});
+  $('list').innerHTML=rows.map(b=>{const s=stateOf(b.id),c=started(DB[b.id])?calc(DB[b.id]):null;
+    const r=DB[b.id],badge=c&&c.P?`<span class="st ${pcls(c.P)}">${c.P}${c.S!=null?' · S '+c.S:''}</span>`:`<span class="st ${s==='נשלח למשרד'?'ok':s==='בתהליך'?'go':''}">${s}</span>`;
+    const sub=r&&r.closed?(r.dirty?' · ממתין לשליחה':' · נשלח למשרד ✓'):r&&r.dirty?' · טיוטה בטלפון':started(r)?' · טיוטה':'';
+    return `<button class="card" data-id="${esc(b.id)}"><b>${esc(b.n)}</b>${badge}<span class="id">${esc(b.id)}</span><span class="sm">${esc(b.k)} · ${esc(b.u||'—')}${sub}</span></button>`}).join('')||(BR.length?'<p class="sm">לא נמצאו מבנים</p>':'<p class="sm">רשימת המבנים תיטען אחרי חיבור למשרד עם קוד הכניסה (לחיצה על שורת החיבור למעלה). צריך קליטה רק בפעם הראשונה.</p>');
+  const all=BR.map(b=>stateOf(b.id));$('brN').textContent=BR.length?BR.length+' ':'';
+  $('prog').innerHTML=`<div><b>${all.filter(s=>s==='נשלח למשרד').length}</b><span class="sm">נשלחו למשרד</span></div><div><b>${all.filter(s=>s==='בתהליך').length}</b><span class="sm">בתהליך</span></div><div><b>${all.filter(s=>s==='לא נסקר').length}</b><span class="sm">לא נסקרו</span></div>`;
+}
+
+// ===== bridge =====
+let cur=null,pane='pId';
+function openBr(id){cur=id;rec(id);save();$('vList').hidden=true;$('vBr').hidden=false;$('tabs').hidden=false;$('back').style.display='block';
+  $('tt').textContent=DB[id].f['1.2']||id;$('ts').textContent=id;go('pId')}
+function closeBr(){cur=null;$('vBr').hidden=true;$('tabs').hidden=true;$('vList').hidden=false;$('back').style.display='none';$('tp').hidden=true;
+  $('tt').textContent='סקירה מוקדמת של גשרים – חיפה';$('ts').textContent='SM-MA-HA-26-013 · טופס מהדורה 1.0';renderList();scrollTo(0,0)}
+function go(p){pane=p;document.querySelectorAll('.pane').forEach(e=>e.classList.toggle('on',e.id===p));
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));renderPane();scrollTo(0,0)}
+function head(){const r=DB[cur],c=calc(r);const tp=$('tp');tp.hidden=false;tp.className='pill '+pcls(c.P);tp.textContent=c.P?(c.P+(c.S!=null?' · '+c.S:'')):'טרם חושב';
+  const dots={pId:!r.idOk,pCo:c.ck.slice(0,5).some(x=>x[1]),pFl:false,pPh:false,pSc:false};
+  document.querySelectorAll('#tabs button').forEach(b=>{b.querySelector('.dt')?.remove();if(dots[b.dataset.p])b.insertAdjacentHTML('beforeend','<span class="dt"></span>')})}
+function renderPane(){({pId:rId,pCo:rCo,pFl:rFl,pPh:rPh,pSc:rSc})[pane]();head()}
+
+function rId(){const r=DB[cur];
+  $('pId').innerHTML=`<p class="sm" style="margin-top:14px">השדות ממולאים במשרד לפני היציאה לשטח, ובשטח רק מאמתים ומתקנים. שדות בצהוב (4.21, 7.8, ס-1 עד ס-3) ממולאים בשטח.</p>`+
+  ID.map(([g,fs])=>`<div class="sec"><h3>${g}</h3>${fs.map(([k,lb,t,l,fld])=>{const v=r.f[k]??'';
+    let inp=t==='ro'?`<input value="${esc(v)}" readonly dir="ltr">`:t==='ta'?`<textarea data-k="${k}" rows="2">${esc(v)}</textarea>`:
+      t==='l'?`<select data-k="${k}"><option value="">—</option>${v!==''&&!L[l].includes(String(v))?`<option selected>${esc(v)}</option>`:''}${L[l].map(o=>`<option ${String(v)===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`:
+      `<input data-k="${k}" value="${esc(v)}" ${t==='n'?'inputmode="decimal"':t==='d'?'type="date"':''}>`;
+    return `<label class="fl${fld?' fld':''}"><span class="lb"><i>${k}</i>${lb}</span>${inp}</label>`+(k==='1.11'?gpsHtml(r):'')}).join('')}</div>`).join('')+
+  `<div class="sec"><button class="btn pri" id="idOk" style="width:100%">${r.idOk?'תעודת הזהות אומתה ✓ – המשך לרכיבים':'אישור תעודת הזהות והמשך לרכיבים'}</button></div>`;
+}
+function rCo(){const r=DB[cur],c=calc(r);
+  $('pCo').innerHTML=`<p class="sm" style="margin-top:14px">לכל רכיב בוחרים מצב. רכיב שנבדק בלי פגם מקבל A1. רכיבים 1–9 (מסומנים בפס שחור) הם רכיבים חשובים.</p>`+
+  c.comps.map(x=>compHtml(x,r)).join('');
+}
+function compHtml(x,r){
+  const ds=r.df.map((d,i)=>[d,i]).filter(([d])=>d.c===x.n);
+  return `<div class="comp${x.n<=9?' imp':''}" id="co${x.n}"><div class="ch"><b>${x.n}. ${x.name}</b><span class="rt ${x.H?'s'+x.H:''}">${esc(x.rt||'—')}</span><span class="sm">חשיבות ${x.imp}${x.cnt?' · '+x.cnt+' פגמים':''}</span></div>
+  <div class="seg" data-c="${x.n}">${['נבדק','לא נראה','לא רלוונטי'].map(s=>`<button data-st="${s}" class="${x.st===s?'on':''}">${s}</button>`).join('')}</div>
+  ${x.cnt&&x.st!=='נבדק'?'<p class="warn">נרשמו פגמים, אבל הרכיב לא סומן "נבדק"</p>':''}
+  ${x.st==='לא נראה'?'<p class="sm">יש לצלם את הרכיב כדי לתעד למה לא ניתן לראות אותו.</p>':''}
+  ${ds.map(([d,i])=>defHtml(d,i,x.n)).join('')}
+  ${x.st==='נבדק'?`<button class="add" data-add="${x.n}">+ הוספת פגם</button>`:''}</div>`;
+}
+function defHtml(d,i,n){const miss=!d.k||!d.s||!d.e;
+  return `<div class="def" data-i="${i}"><div class="row"><select data-df="k" aria-label="קוד פגם"><option value="">בחירת קוד פגם</option>${(DEF[n]||[]).map(([k,t])=>`<option value="${k}" ${d.k===k?'selected':''}>${k} ${esc(t)}</option>`).join('')}</select><button class="del" data-del="${i}">מחיקה</button></div>
+  <div class="lab">חומרה (S)</div><div class="seg sev">${[1,2,3,4,5].map(v=>`<button data-sev="${v}" data-v="${v}" class="${d.s===v?'on':''}">${v}</button>`).join('')}</div>
+  <div class="lab">היקף (Ex): A עד 5% · C ‏5%–50% · E מעל 50%</div><div class="seg">${EXT.map(v=>`<button data-ext="${v}" class="${d.e===v?'on':''}">${v}</button>`).join('')}</div>
+  <div class="lab">הערות${d.k==='17.01'?' (חובה בקוד 17.01)':''}</div><textarea data-df="t" rows="2">${esc(d.t||'')}</textarea>
+  <div class="ph">${(d.ph||[]).map(k=>phSrc(DB[cur],k)?`<img src="${phSrc(DB[cur],k)}" alt="">`:'').join('')}<label>+ צילום${d.s>=3?' (חובה)':''}<input type="file" accept="image/*" capture="environment" data-phd="${i}"></label></div>
+  ${miss?'<p class="warn">חסר: '+[!d.k&&'קוד',!d.s&&'חומרה',!d.e&&'היקף'].filter(Boolean).join(', ')+'</p>':''}
+  ${d.k==='17.01'&&!(d.t||'').trim()?'<p class="warn">בקוד 17.01 חובה לתאר את הפגם</p>':''}
+  ${d.s>=3&&!(d.ph||[]).length?'<p class="warn">פגם בחומרה 3 ומעלה חייב תמונה</p>':''}</div>`;
+}
+function rFl(){const r=DB[cur],c=calc(r);
+  $('pFl').innerHTML=(c.red?'<div class="alert">יש דגל אדום: דרגת העדיפות "מיידי". לדווח ליפה נוף בכתב תוך 12 שעות.</div>':'')+
+  `<div class="sec"><h3>מקרים של סכנה מיידית</h3>
+   <div class="flag"><span>1. חומרה 5 ברכיב חשוב (1–9)<br><span class="sm">מחושב אוטומטית מהרכיבים</span></span><b>${c.autoFlag?'כן':'לא'}</b></div>
+   ${FLAGS.map((t,i)=>`<div class="flag"><span>${i+2}. ${t}</span><div class="seg" data-fl="${i+2}">${['כן','לא'].map(v=>`<button data-v="${v}" class="${r.fl[i+2]===v?'on':''}">${v}</button>`).join('')}</div></div>
+     ${r.fl[i+2]==='כן'?`<label class="fl"><span class="lb">מיקום ותיאור</span><input data-fd="${i+2}" value="${esc((r.fl.d||{})[i+2]||'')}"></label>`:''}`).join('')}</div>
+  <div class="sec"><h3>דיווח ליפה נוף</h3>
+   <label class="fl"><span class="lb"><i>7.4.1</i>תאריך ושעת הדיווח</span><input type="datetime-local" data-rp="t" value="${esc(r.rp.t||'')}"></label>
+   <label class="fl"><span class="lb"><i>7.4.2</i>דווח אל (שם ותפקיד)</span><input data-rp="to" value="${esc(r.rp.to||'')}"></label>
+   <label class="fl"><span class="lb"><i>7.4.3</i>אופן הדיווח</span><input data-rp="how" value="${esc(r.rp.how||'')}"></label></div>`;
+}
+function rPh(){const r=DB[cur],uc=/מעבר תחתי|מובל/.test(r.f['2.1']||'');
+  $('pPh').innerHTML=`<p class="sm" style="margin-top:14px">מצלמים לפי הסדר. P1 היא התמונה המובילה. ${uc?'במעבר תחתי או מובל: עד 6 תמונות.':'בגשר: עד 10 תמונות.'}</p><div class="sec">`+
+  GP.filter(g=>uc?g[3]:g[2]).map(([k,t])=>{const p=r.gp[k];return `<div class="flag"><span><b>${k}</b> ${t}<br><span class="sm" dir="ltr">${esc(cur)}_${k}</span></span><div class="ph">${p&&phSrc(r,p)?`<img src="${phSrc(r,p)}" alt="">`:''}<label>${p?'החלפה':'צילום'}<input type="file" accept="image/*" capture="environment" data-gp="${k}"></label></div></div>`}).join('')+'</div>';
+}
+function sendHtml(r,c){
+  if(r.closed)return `<div class="sent${r.dirty?' wait':''}"><b>${r.dirty?'הגשר נסגר וממתין לשליחה':'הגשר נסגר ונשלח למשרד ✓'}</b><br><span id="sentBy">${new Date(r.closed.at).toLocaleString('he-IL')}</span>${r.err?'<br>'+esc(r.err):r.dirty?'<br>יישלח אוטומטית כשיהיה חיבור.':''}${!r.dirty&&r.xs?'<br>קובץ האקסל נשמר במשרד: '+esc(r.xs.file)+(r.xs.S!==''&&r.xs.S!=null&&r.xs.S!==c.S?'<br><b>שימו לב: הציון באקסל ('+esc(r.xs.S)+') שונה מהציון באפליקציה</b>':''):''}</div>
+    <button class="btn gh" id="reopen" style="width:100%;margin-top:10px">פתיחה מחדש לעריכה</button>`;
+  return `<div class="sec"><button class="btn pri" id="close" style="width:100%">${c.full?'סגירת הגשר ושליחה למשרד':'סגירת הגשר ושליחה למשרד (חסרים נתונים)'}</button>
+    <p class="sm">${conn==='on'?'יש חיבור: הגשר יגיע למשרד מיד.':'אין חיבור כרגע: הגשר יישמר בטלפון ויישלח אוטומטית כשיהיה חיבור.'}</p></div>`}
+function rSc(){const r=DB[cur],c=calc(r);
+  $('pSc').innerHTML=sendHtml(r,c)+`<div class="big"><div class="${pcls(c.P)}"><span class="sm" style="color:inherit">דרגת עדיפות P</span><b>${c.P||'—'}</b></div><div><span class="sm">ציון דחיפות S</span><b>${c.S??'—'}</b></div></div>
+  <div class="sec"><h3>בקרת שלמות <span class="${c.full?'good':'bad'}" style="font-size:15px">${c.full?'שלם':'חסרים נתונים'}</span></h3><ul class="chk">${c.ck.map(([t,v,p])=>`<li><span>${t}</span>${v?`<button class="del bad" data-go="${p}">${v} – לתיקון</button>`:'<span class="good">0</span>'}</li>`).join('')}</ul></div>
+  <div class="sec"><h3>שלב 1 – דרגת עדיפות</h3><table>
+   <tr><td>החומרה הגבוהה אחרי הפחתה לפי חשיבות</td><td class="n">${c.c16||'—'}</td></tr>
+   <tr><td>רכיבים חשובים בחומרה 3 ומעלה</td><td class="n">${c.c17}</td></tr>
+   <tr><td>C – דרגת מצב</td><td class="n">${c.C}</td></tr><tr><td>I – חשיבות המבנה (ס-7)</td><td class="n">${c.Iv??'—'}</td></tr>
+   <tr><td>דגל אדום</td><td class="n">${c.red?'כן':'לא'}</td></tr></table></div>
+  <div class="sec"><h3>שלב 2 – ציון דחיפות</h3><table>
+   <tr><td>SCSav</td><td class="n">${fx(c.SCSav,2)}</td></tr><tr><td>SCScrit${c.nv12?' (רכיב 1 או 2 לא נראה)':''}</td><td class="n">${c.SCScrit?fx(c.SCScrit,2):'—'}</td></tr>
+   <tr><td>PIav</td><td class="n">${fx(c.PIav)}</td></tr><tr><td>PIcrit</td><td class="n">${fx(c.PIcrit)}</td></tr>
+   <tr><td>D_cond</td><td class="n">${fx(c.Dcond)}</td></tr><tr><td>D_imp</td><td class="n">${fx(c.Dimp,0)}</td></tr>
+   <tr><td>D_prev${c.prev?'':' (אין סקירה קודמת = D_cond)'}</td><td class="n">${fx(c.Dprev)}</td></tr>
+   <tr><td>K_u = k_prev × k_nv (${fx(c.kprev,2)} × ${fx(c.knv,2)})</td><td class="n">${fx(c.Ku,2)}</td></tr>
+   <tr><td>K_s = k_fault × k_age (${fx(c.kf,2)} × ${fx(c.ka,2)})</td><td class="n">${fx(c.Ks,3)}</td></tr>
+   <tr><td><b>S</b></td><td class="n">${c.S??'—'}</td></tr></table>
+   ${c.nv12?'<p class="warn">נדרשת בדיקה חוזרת: רכיב 1 או 2 לא נראה.</p>':''}</div>
+  <div class="sec"><h3>דירוג הרכיבים</h3><div class="grid15">${c.comps.map(x=>`<div><b>${esc(x.rt==='לא רלוונטי'?'ל"ר':x.rt==='לא נראה'?'ל"נ':x.rt||'—')}</b>${x.n}</div>`).join('')}</div></div>
+  <div class="sec"><button class="btn gh" id="cpOne" style="width:100%">העתקת שורת הסיכום של הגשר</button><p class="sm" id="cpOneMsg" aria-live="polite"></p></div>`;
+  if(r.closed&&r.closed.by){const id=cur;nameOf(r.closed.by).then(n=>{const el=$('sentBy');if(n&&el&&cur===id)el.textContent=n+' · '+new Date(r.closed.at).toLocaleString('he-IL')})}
+}
+
+// ===== events =====
+const set=(fn)=>{const r=DB[cur];fn(r);r.t=Date.now();r.by=me;r.dirty=true;save();head();queue(cur)};
+function gpsHtml(r){const g=r.f.gps;return `<div class="gps"><button class="btn" id="gpsBtn" type="button">📍 מיקום נוכחי – הזנה אוטומטית</button>
+  <p class="sm" id="gpsMsg" aria-live="polite">${g?`נקלט: ${(+g.lat).toFixed(5)}, ${(+g.lon).toFixed(5)}${g.acc?' · דיוק כ-'+Math.round(g.acc)+' מ׳':''}`:'הקואורדינטות יומרו אוטומטית לרשת ישראל (ITM).'}</p>
+  <div id="gpsAlt" hidden><label class="fl" style="margin:0"><span class="lb">הדבקת מיקום מגוגל מפות</span><input id="gpsPaste" placeholder="למשל 32.79402, 34.98961" inputmode="decimal" dir="ltr"></label>
+  <p class="sm">בגוגל מפות: לוחצים לחיצה ארוכה על הנקודה הכחולה, מעתיקים את המספרים ומדביקים כאן. <a href="https://www.google.com/maps" target="_blank" rel="noopener">פתיחת גוגל מפות</a></p></div></div>`}
+function applyLL(lat,lon,acc){const{E,N}=toITM(lat,lon),fz=fault(E,N);let extra='';
+  set(r=>{r.f['1.10']=String(N);r.f['1.11']=String(E);r.f.gps={lat,lon,acc:acc||null,at:Date.now()};
+    if(!r.f['ס-5']){r.f['ס-5']=String(fz.d);extra=' ס-5 ו-ס-6 חושבו מהמיקום.'}if(!r.f['ס-6'])r.f['ס-6']=fz.zone?'כן':'לא'});
+  rId();const m=$('gpsMsg');if(m)m.textContent=`נקלט: N ${N} · E ${E}.`+extra}
+function parsePos(t){const m=String(t).match(/(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)/);if(!m)return null;let a=+m[1],b=+m[2];
+  if(a>100000&&b>100000){const E=Math.min(a,b),N=Math.max(a,b);return{itm:{E:Math.round(E),N:Math.round(N)}}}
+  if(a>34&&a<36&&b>29&&b<34)[a,b]=[b,a];if(a>29&&a<34&&b>34&&b<36)return{lat:a,lon:b};return null}
+$('back').addEventListener('click',closeBr);
+$('q').addEventListener('input',renderList);
+$('flt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){flt=b.dataset.f;renderList()}});
+$('list').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openBr(c.dataset.id)});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)});
+$('pId').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;set(r=>{r.f[k]=e.target.value});if(k==='1.2')$('tt').textContent=e.target.value||cur});
+$('pId').addEventListener('click',e=>{if(e.target.id==='idOk'){set(r=>{r.idOk=true});go('pCo')}
+  if(e.target.id==='gpsBtn'){const m=$('gpsMsg'),alt=()=>{$('gpsAlt').hidden=false;m.textContent='הטלפון לא מסר מיקום לדף הזה. אפשר להדביק את המיקום מגוגל מפות:'};
+    m.textContent='מאתר מיקום…';
+    try{if(!navigator.geolocation)return alt();navigator.geolocation.getCurrentPosition(p=>applyLL(p.coords.latitude,p.coords.longitude,p.coords.accuracy),alt,{enableHighAccuracy:true,timeout:10000,maximumAge:0})}catch(x){alt()}}});
+$('pId').addEventListener('change',e=>{if(e.target.id!=='gpsPaste')return;const v=parsePos(e.target.value),m=$('gpsMsg');
+  if(!v){m.textContent='לא זיהיתי קואורדינטות. הדביקו שני מספרים, למשל 32.79402, 34.98961';return}
+  if(v.itm){set(r=>{r.f['1.10']=String(v.itm.N);r.f['1.11']=String(v.itm.E)});rId();return}
+  applyLL(v.lat,v.lon,null)});
+function reComp(n){const r=DB[cur],x=calc(r).comps[n-1];const el=$('co'+n);el.outerHTML=compHtml(x,r);head()}
+$('pCo').addEventListener('click',e=>{const t=e.target,co=t.closest('.comp');if(!co)return;const n=+co.id.slice(2);
+  if(t.dataset.st){set(r=>{r.cs[n]=t.dataset.st});reComp(n);return}
+  if(t.dataset.add){set(r=>{r.df.push({c:n,k:'',s:null,e:'',t:'',ph:[]})});reComp(n);return}
+  const dv=t.closest('.def');if(!dv)return;const i=+dv.dataset.i;
+  if(t.dataset.del!=null){if(t.dataset.arm){set(r=>{(r.df[i].ph||[]).forEach(delPh);r.df.splice(i,1)});reComp(n)}else{t.dataset.arm=1;t.textContent='לאשר?';setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='מחיקה'}},3000)}return}
+  if(t.dataset.sev){set(r=>{r.df[i].s=+t.dataset.sev});reComp(n);return}
+  if(t.dataset.ext){set(r=>{r.df[i].e=t.dataset.ext});reComp(n);return}});
+$('pCo').addEventListener('change',e=>{const t=e.target,dv=t.closest('.def');if(!dv)return;const i=+dv.dataset.i,n=DB[cur].df[i].c;
+  if(t.dataset.df==='k'){set(r=>{r.df[i].k=t.value});reComp(n)}
+  if(t.dataset.phd!=null&&t.files[0]){const f=t.files[0];shrink(f,d=>{const k=cur+'|d|'+Date.now();putPh(k,d);set(r=>{(r.df[i].ph=r.df[i].ph||[]).push(k)});reComp(n)})}});
+$('pCo').addEventListener('input',e=>{const t=e.target;if(t.dataset.df!=='t')return;const i=+t.closest('.def').dataset.i;set(r=>{r.df[i].t=t.value})});
+$('pCo').addEventListener('focusout',e=>{const t=e.target;if(t.dataset.df==='t'){const n=DB[cur].df[+t.closest('.def').dataset.i]?.c;if(n&&DB[cur].df[+t.closest('.def').dataset.i].k==='17.01')reComp(n)}});
+$('pFl').addEventListener('click',e=>{const b=e.target.closest('[data-v]'),s=e.target.closest('[data-fl]');if(b&&s){set(r=>{r.fl[s.dataset.fl]=b.dataset.v});rFl()}});
+$('pFl').addEventListener('input',e=>{const t=e.target;if(t.dataset.fd)set(r=>{(r.fl.d=r.fl.d||{})[t.dataset.fd]=t.value});if(t.dataset.rp)set(r=>{r.rp[t.dataset.rp]=t.value})});
+$('pPh').addEventListener('change',e=>{const t=e.target;if(!t.dataset.gp||!t.files[0])return;const g=t.dataset.gp;shrink(t.files[0],d=>{const k=cur+'|g|'+g;putPh(k,d);set(r=>{r.gp[g]=k});rPh()})});
+$('pSc').addEventListener('click',e=>{const t=e.target;if(t.dataset.go)go(t.dataset.go);if(t.id==='cpOne')copy([sumRow(cur)],'cpOneMsg',true);
+  if(t.id==='close'){const c=calc(DB[cur]);if(!c.full&&!t.dataset.arm){t.dataset.arm=1;t.textContent='חסרים נתונים – ללחוץ שוב כדי לשלוח בכל זאת';setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='סגירת הגשר ושליחה למשרד (חסרים נתונים)'}},4000);return}
+    set(r=>{r.closed={at:Date.now(),by:me}});clearTimeout(syncT[cur]);rSc();sync(cur);scrollTo(0,0)}
+  if(t.id==='reopen'){set(r=>{r.closed=null});rSc()}});
+
+// ===== export =====
+const SUMH=['מספר מבנה','שם מבנה','תאריך','סוקר','מצב הטופס','C','I','דגל אדום','P','S','PIav','PIcrit','D_cond','D_imp','D_prev','K_u','K_s','בדיקה חוזרת','שנת בנייה','מרחק מההעתק',...CO.map(c=>'רכיב '+c[0])];
+const r1=v=>v==null?'':Math.round(v*10)/10;
+function sumRow(id){const r=DB[id],c=calc(r),f=r.f;return[id,f['1.2'],f['ס-1'],f['ס-2'],c.full?'שלם':'חסרים נתונים',c.C,c.Iv??'',c.red?'כן':'לא',c.P,c.S??'',r1(c.PIav),r1(c.PIcrit),r1(c.Dcond),c.Dimp??'',r1(c.Dprev),c.Ku,Math.round(c.Ks*1000)/1000,c.nv12?'כן':'לא',f['3.1']||'',f['ס-5']||'',...c.comps.map(x=>x.rt||'')]}
+const tsv=rows=>rows.map(r=>r.map(v=>{v=String(v??'');return /[\t\n"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join('\t')).join('\n');
+async function copy(rows,msg,head1){const txt=tsv(head1?[SUMH,...rows]:rows);try{await navigator.clipboard.writeText(txt);$(msg).textContent=`הועתקו ${rows.length-(head1?0:1)} שורות. אפשר להדביק באקסל.`}catch(e){$(msg).textContent='הדפדפן חסם את ההעתקה.'}}
+$('cpSum').addEventListener('click',()=>{const ids=BR.filter(b=>started(DB[b.id])).map(b=>b.id);copy(ids.map(sumRow),'cpMsg',true)});
+$('cpDef').addEventListener('click',()=>{const rows=[['מספר מבנה','מספר רכיב','רכיב','קוד פגם','תיאור הפגם','חומרה','היקף','דירוג','הערות','תמונות']];
+  BR.forEach(b=>{const r=DB[b.id];if(!r)return;r.df.forEach(d=>{const t=(DEF[d.c]||[]).find(x=>x[0]===d.k);rows.push([b.id,d.c,CO[d.c-1][1],d.k,t?t[1]:'',d.s??'',d.e,d.s&&d.e?d.e+d.s:'',d.t,(d.ph||[]).length])})});
+  copy(rows,'cpMsg',false)});
+
+renderList();
+// התקנה כאפליקציה ועבודה בלי קליטה
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
