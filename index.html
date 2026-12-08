@@ -88,7 +88,7 @@ h2{font-size:20px;margin:22px 0 8px}
   </div>
   <p class="sm" id="cpMsg" aria-live="polite"></p>
   <p class="sm">הרשימה: <span id="brN"></span>מבנים מגיליון "מצאי גשרים" שבטופס האקסל (מתעדכנת מהמשרד). כל שינוי נשמר בטלפון ונשלח למשרד כשיש חיבור. גשר שנסגר נשמר במשרד כקובץ אקסל נפרד בתיקייה "סקירות".</p>
-  <p class="sm" id="ver">גרסה 0.6.0</p>
+  <p class="sm" id="ver">גרסה 0.7.0</p>
 </section>
 
 <!-- BRIDGE -->
@@ -122,6 +122,7 @@ h2{font-size:20px;margin:22px 0 8px}
 .pane{display:none}.pane.on{display:block}
 </style>
 <section id="vBr" hidden>
+  <div id="lockBar"></div>
   <div class="pane" id="pId"></div>
   <div class="pane" id="pCo"></div>
   <div class="pane" id="pFl"></div>
@@ -162,10 +163,23 @@ td.n{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap;font-w
 .grid15 b{display:block;font-size:16px;color:var(--ink)}
 .flag{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .flag:first-of-type{border-top:0}
+#lockBar:empty{display:none}
+.lkb{border-radius:14px;padding:12px 14px;margin-top:14px;background:var(--field);font-weight:600}
+.lkb .btn{width:100%;margin-top:8px}
+.lkb.oth{background:var(--brick);color:#fff}
+#vBr.ro .pane :is(input,select,textarea,button,label):not(.okro){pointer-events:none;opacity:.55}
+.bgb{display:flex;gap:8px;flex-wrap:wrap}.bgb .btn{flex:1;min-width:140px}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px}
+#ov[hidden]{display:none}
+#ov img{max-width:100%;max-height:82vh;border-radius:8px;background:#fff}
+#ov .btn{margin-top:12px;color:#fff;border-color:#fff;min-width:160px}
+.xl{border-radius:12px;padding:10px 12px;margin-top:14px;background:var(--field);font-size:14px}
+.st.lk{background:var(--brick);color:#fff}
 .alert{background:var(--brick);color:#fff;border-radius:14px;padding:14px;margin-top:14px;font-weight:700}
 </style>
 </div>
 
+<div id="ov" hidden><img id="ovImg" alt="תמונה כללית מהמצאי"><button class="btn" id="ovX" type="button">סגירה</button></div>
 <nav class="tabs" id="tabs" hidden><div>
   <button data-p="pId">תעודת<br>זהות</button>
   <button data-p="pCo">רכיבים<br>ופגמים</button>
@@ -196,7 +210,7 @@ const L={
  hgt:Array.from({length:41},(_,i)=>(2+i/10).toFixed(1))
 };
 // שדות שהמצאי קובע: נעולים כשיש להם ערך במצאי, ופתוחים למילוי רק כשהמצאי ריק
-const LOCK=['1.2','1.4','1.6','ס-5','ס-6','2.1','2.2','10.1','10.2','13.2','13.3','מצ-1','מצ-2','מצ-3'];
+const LOCK=['1.2','1.4','1.6','ס-5','ס-6','2.1','2.2','10.1','10.2','13.2','13.3','מצ-1','מצ-2'];
 const invVal=(id,k)=>{const p=(INV.pre||{})[id]||{},b=BR.find(x=>x.id===id)||{};let v=p[k];if((v==null||v==='')&&k==='1.2')v=b.n;if((v==null||v==='')&&k==='1.4')v=b.d;return v==null?'':String(v)};
 const locked=(id,k)=>LOCK.includes(k)&&invVal(id,k)!=='';
 // [code,label,type,list,field-filled]
@@ -209,7 +223,7 @@ const ID=[
  ['מידות',[['4.1','מספר מפתחים','l','spans'],['4.3','אורך מבנה כללי (מ׳)','n'],['4.21','שילוט מגבלת גובה','h',null,1]]],
  ['מבנה',[['5.1','מספר סוגי מבנה עליון / מיסעה (ספרה אחת)','l','d19'],['5.2','סיווג מבנה עליון / מיסעה (לפי המפתחים)','l','deck'],['5.4','סיווג נציב קצה 1','l','abut'],['5.5','סיווג נציב קצה 2','l','abut'],['5.6','מספר סוגי נציבי ביניים','l','d09'],['5.7','סיווג נציבי ביניים','l','pier'],['5.9','סוג סמכים','l','bear'],['5.10','סוג תפרים','l','joint']]],
  ['עומסים',[['7.8','שילוט הגבלת עומס על המבנה','l','yn',1]]],
- ['היסטוריית אחזקה',[['10.1','Condition PIav מהסקירה המלאה האחרונה (ריק = אין סקירה)','n'],['10.2','Condition PIcrit מהסקירה המלאה האחרונה','n'],['13.2','תאריך ביצוע סקירה ראשונית','d'],['13.3','שנת / תאריך הסקירה השגרתית האחרונה','t'],['מצ-1','גיל המבנה (טווח שנים, מהמצאי)','t'],['מצ-2','הערות מהמצאי','ta'],['מצ-3','תמונה מהמצאי','u']]]
+ ['היסטוריית אחזקה',[['10.1','Condition PIav מהסקירה המלאה האחרונה (ריק = אין סקירה)','n'],['10.2','Condition PIcrit מהסקירה המלאה האחרונה','n'],['13.2','תאריך ביצוע סקירה ראשונית','d'],['13.3','שנת / תאריך הסקירה השגרתית האחרונה','t'],['מצ-1','גיל המבנה (טווח שנים, מהמצאי)','t'],['מצ-2','הערות מהמצאי','ta'],['מצ-3','חומר רקע מהמשרד (בלחיצה)','u']]]
 ];
 const CO=[[1,'מבנה עליון: מיסעה, קורות, טבלה','גבוהה מאוד'],[2,'עמודים, נציבי ביניים וקורות ראש','גבוהה מאוד'],[3,'נציבי קצה וקירות כנף','גבוהה'],[4,'יסודות (לפי סימנים)','גבוהה'],[5,'סמכים ומשטחי השענה','גבוהה'],[6,'שיני גזירה','גבוהה'],[7,'תפרי התפשטות','גבוהה'],[8,'מעקות','גבוהה'],[9,'קירות מצח וכרכובים','גבוהה'],[10,'ניקוז ואיטום','בינונית'],[11,'ציפויים וחיפויים','בינונית'],[12,'ערוץ והגנות (מעל נחל בלבד)','בינונית'],[13,'מיסעה ומדרכות על הגשר','בינונית'],[14,'פלטות גישה ומילוי ברמפות','בינונית'],[15,'מדרונות, סוללות וקרקע סביב נציבים','נמוכה']];
 const IMP={'גבוהה מאוד':{red:0,eif:2,f0:0,f1:0},'גבוהה':{red:0,eif:1.5,f0:.3,f1:.075},'בינונית':{red:1,eif:1.2,f0:.6,f1:.15},'נמוכה':{red:2,eif:1,f0:1.2,f1:.3}};
@@ -277,8 +291,13 @@ function fault(E,N){const F=DATA.fz;
 // כתובת השרת (Web App של Apps Script בחשבון המשרד). נקבעת אחרי הפריסה.
 const API='https://script.google.com/macros/s/AKfycbwl-PRyFVnxaiLNUM4jgnr2dtCIJRNKWYo5Nmpxafk2BQqpLS0ngk6hRKJpn36IK3kR/exec';
 let me=null;const REM={};let conn='wait';
-// הקצאת מבנים: הסוקר רואה ועובד רק על המבנים שהוקצו לו (גיליון "הקצאות סוקרים" ב-Drive של המשרד)
-const MINE_KEY='haifa-mine';let MINE=null;try{MINE=JSON.parse(localStorage.getItem(MINE_KEY)||'null')}catch(e){}
+// נעילת גשר (0.7.0, במקום הקצאות): כל הסוקרים רואים את כל המבנים. כדי לעבוד על גשר "תופסים" אותו (צריך קליטה),
+// ואף סוקר אחר לא יכול לשנות אותו עד שהוא נשלח למשרד. MINE = הגשרים שתפסתי, LOCKS = מי מחזיק כל גשר (גיליון "גשרים בעבודה")
+const MINE_KEY='haifa-held',LOCKS_KEY='haifa-locks';let MINE=[],LOCKS={};
+try{MINE=JSON.parse(localStorage.getItem(MINE_KEY)||'[]')||[];LOCKS=JSON.parse(localStorage.getItem(LOCKS_KEY)||'{}')||{}}catch(e){}
+const saveLocks=()=>{try{localStorage.setItem(MINE_KEY,JSON.stringify(MINE));localStorage.setItem(LOCKS_KEY,JSON.stringify(LOCKS))}catch(e){}};
+const held=id=>MINE.includes(id);
+const canEdit=id=>held(id)&&!(DB[id]&&DB[id].closed);
 const CODE_KEY='haifa-code';
 const code=()=>localStorage.getItem(CODE_KEY)||'';
 function setConn(s){conn=s;const c=$('conn');c.className='conn '+(s==='on'?'on':s==='off'?'off':'');
@@ -287,14 +306,14 @@ const clone=o=>JSON.parse(JSON.stringify(o));
 async function api(a,body,ms=60000){
   const ctl=new AbortController(),to=setTimeout(()=>ctl.abort(),ms);
   try{const r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({a,code:code()},body||{})),headers:{'Content-Type':'text/plain;charset=utf-8'},signal:ctl.signal,redirect:'follow'});
-    const j=await r.json();if(!j.ok){const e=new Error(j.err||'server');e.code=j.err;throw e}return j}
+    const j=await r.json();if(!j.ok){const e=new Error(j.err||'server');e.code=j.err;e.by=j.by;throw e}return j}
   finally{clearTimeout(to)}}
 function mergeRemote(){let ch=false;
   for(const id in REM){const v=REM[id],l=DB[id];if(!l||(!l.dirty&&(v.t||0)>(l.t||0))){DB[id]=migrate(Object.assign(clone(v),{dirty:false}));ch=true}}
   if(!ch)return;save();if(!cur)renderList();else{$('tt').textContent=DB[cur].f['1.2']||cur;renderPane()}}
 const syncing={},syncT={};
 function queue(id,ms=4000){clearTimeout(syncT[id]);syncT[id]=setTimeout(()=>sync(id),ms)}
-const phKeys=r=>[...r.df.flatMap(d=>d.ph||[]),...Object.values(r.gp||{})];
+const phKeys=r=>[...r.df.flatMap(d=>d.ph||[]),...Object.values(r.gp||{}),...Object.values((r.fl&&r.fl.ph)||{}).flat()];
 async function sync(id){const r=DB[id];if(!r||!r.dirty||!me)return showSync();
   if(syncing[id]){queue(id,2000);return}syncing[id]=true;const t0=r.t;
   try{
@@ -303,15 +322,23 @@ async function sync(id){const r=DB[id];if(!r||!r.dirty||!me)return showSync();
     const body=clone(r);delete body.dirty;delete body.err;delete body.xs;body.id=id;
     const res=await api('save',{id,rec:body},120000);
     REM[id]=body;if(conn!=='on')ok();
+    if(body.closed){MINE=MINE.filter(x=>x!==id);delete LOCKS[id];saveLocks()}
     if(DB[id]){if(res.xlsx)DB[id].xs={file:res.xlsx,S:res.S,P:res.P,at:Date.now()};if(DB[id].t===t0){DB[id].dirty=false;DB[id].err=''}}save();
-  }catch(e){r.err=e&&e.code==='code'?'קוד הכניסה לא תקין – יש לפנות למשרד':e&&e.code==='assigned'?'המבנה לא מוקצה לך – יש לפנות למשרד':'השליחה נכשלה, ננסה שוב';if(e&&e.code==='code'){me=null;why='קוד הכניסה לא תקין.';setConn('off')}save()}
+  }catch(e){r.err=e&&e.code==='code'?'קוד הכניסה לא תקין – יש לפנות למשרד':e&&e.code==='locked'?'הגשר בעבודה אצל סוקר אחר – יש לפנות למשרד':'השליחה נכשלה, ננסה שוב';if(e&&e.code==='code'){me=null;why='קוד הכניסה לא תקין.';setConn('off')}save()}
   syncing[id]=false;showSync();if(DB[id]&&DB[id].dirty&&DB[id].t!==t0)queue(id)}
 function flushAll(){for(const id in DB)if(DB[id].dirty)sync(id)}
 function showSync(){if(cur&&pane==='pSc')rSc();if(!cur)renderList()}
 addEventListener('online',()=>{if(!me)connect();else{flushAll();pull()}});setInterval(()=>{if(me){flushAll();pull()}},60000);
 let why='';
 async function pull(){try{const j=await api('list',null,30000);j.recs.forEach(v=>{if(v&&typeof v.id==='string')REM[v.id]=v});
-    if(Array.isArray(j.mine)){MINE=j.mine;try{localStorage.setItem(MINE_KEY,JSON.stringify(MINE))}catch(e){}if(!cur)renderList()}ok();mergeRemote()}catch(e){if(e&&e.code==='code'){me=null;why='קוד הכניסה לא תקין.';setConn('off')}}}
+    if(Array.isArray(j.mine)){MINE=j.mine;LOCKS=j.locks||{};saveLocks();if(!cur)renderList();else lockBar()}ok();mergeRemote()}catch(e){if(e&&e.code==='code'){me=null;why='קוד הכניסה לא תקין.';setConn('off')}}}
+async function claim(id){const m=$('lkMsg');if(!me){if(m)m.textContent='אין חיבור למשרד. כדי לתפוס גשר צריך קליטה.';return false}
+  if(m)m.textContent='בודק מול המשרד…';
+  try{const j=await api('claim',{id},30000);if(!MINE.includes(id))MINE.push(id);LOCKS[id]=me;saveLocks();
+    if(j.rec&&(!DB[id]||(!DB[id].dirty&&(j.rec.t||0)>(DB[id].t||0)))){DB[id]=migrate(Object.assign(clone(j.rec),{dirty:false}));save()}
+    return true}
+  catch(e){if(e&&e.code==='locked'){LOCKS[id]=e.by||'סוקר אחר';saveLocks();if(m)m.textContent='הגשר כבר בעבודה אצל '+(e.by||'סוקר אחר')+'.'}
+    else if(m)m.textContent='לא הצלחתי להתחבר למשרד. נסו שוב כשיש קליטה.';lockBar();return false}}
 async function connect(){
   if(API.startsWith('__')){why='כתובת השרת לא הוגדרה.';setConn('off');return}
   if(!code()){why='יש להזין קוד כניסה.';setConn('off');return}
@@ -372,7 +399,8 @@ function calc(r){
     ['רכיבים עם פגמים שלא סומנו "נבדק"',comps.filter(c=>c.cnt&&c.st!=='נבדק').length,'pCo'],
     ['שדות חסרים לחישוב (ס-5, ס-6, ס-7)',['ס-5','ס-6','ס-7'].filter(k=>!f[k]).length,'pId'],
     ['4.21 "קיים" בלי הערך שעל השלט',f['4.21']==='קיים'?1:0,'pId'],
-    ['דגל אדום "מקרה אחר" בלי תיאור',r.fl[7]==='כן'&&!(flD[7]||'').trim()?1:0,'pFl']
+    ['דגל אדום "מקרה אחר" בלי תיאור',r.fl[7]==='כן'&&!(flD[7]||'').trim()?1:0,'pFl'],
+    ['דגל אדום שסומן "כן" בלי תמונה',FLAGS.filter((_,i)=>r.fl[i+2]==='כן'&&!(((r.fl.ph||{})[i+2])||[]).length).length,'pFl']
   ];
   const full=ck.every(c=>!c[1]);
   return{comps,C,c16,c17,Iv,red,autoFlag,P,SCSav,SCScrit,PIav,PIcrit,Dcond,Dimp,prev,Dprev,kprev,nv,knv,Ku,kf,ka,Ks,S,nv12,ck,full};
@@ -388,13 +416,13 @@ function stateOf(id){const r=DB[id];if(!started(r))return'לא נסקר';return 
 function renderList(){
   const q=$('q').value.trim().toLowerCase();
   $('flt').innerHTML=FL.map(x=>`<button class="chip${x===flt?' on':''}" data-f="${x}">${x}</button>`).join('');
-  const mine=MINE?new Set(MINE):null,BRm=mine?BR.filter(b=>mine.has(b.id)):BR;
+  const BRm=BR;
   let rows=BRm.filter(b=>!q||(b.n+' '+b.id+' '+b.d).toLowerCase().includes(q));
   rows=rows.filter(b=>{if(flt==='הכל')return true;if(flt==='מיידי')return started(DB[b.id])&&calc(DB[b.id]).P==='מיידי';return stateOf(b.id)===flt});
   $('list').innerHTML=rows.map(b=>{const s=stateOf(b.id),c=started(DB[b.id])?calc(DB[b.id]):null;
     const r=DB[b.id],badge=c&&c.P?`<span class="st ${pcls(c.P)}">${c.P}${c.S!=null?' · S '+c.S:''}</span>`:`<span class="st ${s==='נשלח למשרד'?'ok':s==='בתהליך'?'go':''}">${s}</span>`;
-    const sub=r&&r.closed?(r.dirty?' · ממתין לשליחה':' · נשלח למשרד ✓'):r&&r.dirty?' · טיוטה בטלפון':started(r)?' · טיוטה':'';
-    return `<button class="card" data-id="${esc(b.id)}"><b>${esc(b.n)}</b>${badge}<span class="id">${esc(b.id)}</span><span class="sm">${esc(b.k)} · ${esc(b.u||'—')}${sub}</span></button>`}).join('')||(BR.length&&mine&&!BRm.length?'<p class="sm">עדיין לא הוקצו לך מבנים. יש לפנות למשרד.</p>':BR.length?'<p class="sm">לא נמצאו מבנים</p>':'<p class="sm">רשימת המבנים תיטען אחרי חיבור למשרד עם קוד הכניסה (לחיצה על שורת החיבור למעלה). צריך קליטה רק בפעם הראשונה.</p>');
+    const sub=(r&&r.closed?(r.dirty?' · ממתין לשליחה':' · נשלח למשרד ✓'):r&&r.dirty?' · טיוטה בטלפון':started(r)?' · טיוטה':'')+(held(b.id)?' · 🔓 אצלי':LOCKS[b.id]?' · 🔒 בעבודה אצל '+esc(LOCKS[b.id]):'');
+    return `<button class="card" data-id="${esc(b.id)}"><b>${esc(b.n)}</b>${badge}<span class="id">${esc(b.id)}</span><span class="sm">${esc(b.k)} · ${esc(b.u||'—')}${sub}</span></button>`}).join('')||(BR.length?'<p class="sm">לא נמצאו מבנים</p>':'<p class="sm">רשימת המבנים תיטען אחרי חיבור למשרד עם קוד הכניסה (לחיצה על שורת החיבור למעלה). צריך קליטה רק בפעם הראשונה.</p>');
   const all=BRm.map(b=>stateOf(b.id));$('brN').textContent=BRm.length?BRm.length+' ':'';
   $('prog').innerHTML=`<div><b>${all.filter(s=>s==='נשלח למשרד').length}</b><span class="sm">נשלחו למשרד</span></div><div><b>${all.filter(s=>s==='בתהליך').length}</b><span class="sm">בתהליך</span></div><div><b>${all.filter(s=>s==='לא נסקר').length}</b><span class="sm">לא נסקרו</span></div>`;
 }
@@ -408,14 +436,24 @@ function closeBr(){cur=null;$('vBr').hidden=true;$('tabs').hidden=true;$('vList'
 function go(p){pane=p;document.querySelectorAll('.pane').forEach(e=>e.classList.toggle('on',e.id===p));
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));renderPane();scrollTo(0,0)}
 function head(){const r=DB[cur],c=calc(r);const tp=$('tp');tp.hidden=false;tp.className='pill '+pcls(c.P);tp.textContent=c.P?(c.P+(c.S!=null?' · '+c.S:'')):'טרם חושב';
-  const dots={pId:!r.idOk,pCo:c.ck.slice(0,5).some(x=>x[1]),pFl:false,pPh:false,pSc:false};
+  const dots={pId:!r.idOk,pCo:c.ck.slice(0,5).some(x=>x[1]),pFl:c.ck.slice(-2).some(x=>x[1]),pPh:false,pSc:false};
   document.querySelectorAll('#tabs button').forEach(b=>{b.querySelector('.dt')?.remove();if(dots[b.dataset.p])b.insertAdjacentHTML('beforeend','<span class="dt"></span>')})}
-function renderPane(){({pId:rId,pCo:rCo,pFl:rFl,pPh:rPh,pSc:rSc})[pane]();head()}
+function renderPane(){lockBar();({pId:rId,pCo:rCo,pFl:rFl,pPh:rPh,pSc:rSc})[pane]();head()}
+// שורת נעילה בראש הגשר: אצלי / פנוי (כפתור לתפיסה) / בעבודה אצל סוקר אחר / נשלח למשרד
+function lockBar(){if(!cur)return;const r=DB[cur],id=cur,ed=canEdit(id),lb=$('lockBar');$('vBr').classList.toggle('ro',!ed);
+  let h='';
+  if(r.closed)h='';
+  else if(held(id))h='';
+  else if(LOCKS[id])h=`<div class="lkb oth">🔒 הגשר בעבודה אצל ${esc(LOCKS[id])}. אפשר לצפות, אבל לא לשנות. לשחרור – לפנות למשרד.<p class="sm" id="lkMsg" style="color:#fff"></p></div>`;
+  else h=`<div class="lkb">הגשר פנוי. כדי לעבוד עליו צריך לתפוס אותו – אז אף סוקר אחר לא יוכל לשנות אותו עד שתשלחו אותו למשרד.${conn==='on'?'':' (צריך קליטה)'}<button class="btn pri" id="lkGo" type="button">התחלת עבודה על הגשר</button><p class="sm" id="lkMsg"></p></div>`;
+  if(r.fromXlsx&&!r.dirty)h+=`<div class="xl">עודכן מהאקסל במשרד: ${new Date(r.fromXlsx).toLocaleString('he-IL')}</div>`;
+  lb.innerHTML=h}
+$('lockBar').addEventListener('click',async e=>{if(e.target.id!=='lkGo')return;e.target.disabled=true;if(await claim(cur)){renderPane()}else e.target.disabled=false});
 
 function rId(){const r=DB[cur];
   $('pId').innerHTML=`<p class="sm" style="margin-top:14px">השדות ממולאים מהמצאי. שדות עם 🔒 נעולים: הערך מהמצאי סופי (שדה כזה פתוח למילוי רק כשאין לו ערך במצאי). שדות בצהוב (4.21, 7.8, ס-1 עד ס-3) ממולאים בשטח.</p>`+
   ID.map(([g,fs])=>`<div class="sec"><h3>${g}</h3>${fs.map(([k,lb,t,l,fld])=>{const v=r.f[k]??'',lk=locked(cur,k);
-    let inp=t==='u'?(v?`<a class="lnk" href="${esc(v)}" target="_blank" rel="noopener">פתיחת התמונה מהמצאי</a>`:'<span class="sm">אין תמונה במצאי</span>'):
+    let inp=t==='u'?`<div class="bgb"><button class="btn okro" id="bgPic" type="button">📷 תמונה כללית</button><button class="btn okro" id="bgRep" type="button">📄 דוח מידע היסטורי</button></div><p class="sm" id="bgMsg" aria-live="polite"></p>`:
       lk?(t==='ta'?`<textarea rows="2" readonly>${esc(v)}</textarea>`:`<input value="${esc(v)}" readonly>`):
       t==='h'?hgtHtml(v):
       t==='ro'?`<input value="${esc(v)}" readonly dir="ltr">`:t==='ta'?`<textarea data-k="${k}" rows="2">${esc(v)}</textarea>`:
@@ -457,8 +495,10 @@ function rFl(){const r=DB[cur],c=calc(r);
   `<div class="sec"><h3>מקרים של סכנה מיידית</h3>
    <div class="flag"><span>1. חומרה 5 ברכיב חשוב (1–9)<br><span class="sm">מחושב אוטומטית מהרכיבים</span></span><b>${c.autoFlag?'כן':'לא'}</b></div>
    ${FLAGS.map((t,i)=>`<div class="flag"><span>${i+2}. ${t}</span><div class="seg" data-fl="${i+2}">${['כן','לא'].map(v=>`<button data-v="${v}" class="${r.fl[i+2]===v?'on':''}">${v}</button>`).join('')}</div></div>
-     ${r.fl[i+2]==='כן'?`<label class="fl"><span class="lb">מיקום ותיאור${i+2===7?' (חובה)':''}</span><input data-fd="${i+2}" value="${esc((r.fl.d||{})[i+2]||'')}"></label>`:''}`).join('')}</div>
-  <div class="sec"><h3>התראה למשרד</h3><p class="sm">אין צורך לדווח ידנית. כשגשר עם דגל אדום נשלח למשרד, נשלח אוטומטית מייל ל-${ALERT_TO} עם פרטי המבנה, הדגלים והתמונות.${r.rp&&r.rp.t?'<br>התראה נשלחה: '+esc(String(r.rp.t).replace('T',' ')):''}</p></div>`;
+     ${r.fl[i+2]==='כן'?`<label class="fl"><span class="lb">מיקום ותיאור${i+2===7?' (חובה)':''}</span><input data-fd="${i+2}" value="${esc((r.fl.d||{})[i+2]||'')}"></label>
+     <div class="ph">${(((r.fl.ph||{})[i+2])||[]).map(k=>phSrc(r,k)?`<img src="${phSrc(r,k)}" alt="">`:'').join('')}<label>+ צילום (חובה)<input type="file" accept="image/*" capture="environment" data-flp="${i+2}"></label></div>
+     ${(((r.fl.ph||{})[i+2])||[]).length?'':'<p class="warn">דגל אדום חייב תמונה</p>'}`:''}`).join('')}</div>
+  <div class="sec"><h3>התראה למשרד</h3><p class="sm">אין צורך לדווח ידנית. כשגשר עם דגל אדום נשלח למשרד, נשלח אוטומטית מייל ל-${ALERT_TO} עם פרטי המבנה, הדגלים ותמונות הדגלים.${r.rp&&r.rp.t?'<br>התראה נשלחה: '+esc(String(r.rp.t).replace('T',' ')):''}</p></div>`;
 }
 function rPh(){const r=DB[cur],uc=/מעבר תחתי|מובל/.test(r.f['2.1']||'');
   $('pPh').innerHTML=`<p class="sm" style="margin-top:14px">מצלמים לפי הסדר. P1 היא התמונה המובילה. ${uc?'במעבר תחתי או מובל: עד 6 תמונות.':'בגשר: עד 10 תמונות.'}</p><div class="sec">`+
@@ -466,12 +506,12 @@ function rPh(){const r=DB[cur],uc=/מעבר תחתי|מובל/.test(r.f['2.1']||
 }
 function sendHtml(r,c){
   if(r.closed)return `<div class="sent${r.dirty?' wait':''}"><b>${r.dirty?'הגשר נסגר וממתין לשליחה':'הגשר נסגר ונשלח למשרד ✓'}</b><br><span id="sentBy">${new Date(r.closed.at).toLocaleString('he-IL')}</span>${r.err?'<br>'+esc(r.err):r.dirty?'<br>יישלח אוטומטית כשיהיה חיבור.':''}${!r.dirty&&r.xs?'<br>קובץ האקסל נשמר במשרד: '+esc(r.xs.file)+(r.xs.S!==''&&r.xs.S!=null&&r.xs.S!==c.S?'<br><b>שימו לב: הציון באקסל ('+esc(r.xs.S)+') שונה מהציון באפליקציה</b>':''):''}</div>
-    <button class="btn gh" id="reopen" style="width:100%;margin-top:10px">פתיחה מחדש לעריכה</button>`;
+    <button class="btn gh okro" id="reopen" style="width:100%;margin-top:10px">פתיחה מחדש לעריכה${held(cur)?'':' (צריך קליטה)'}</button><p class="sm" id="lkMsg"></p>`;
   return `<div class="sec"><button class="btn pri" id="close" style="width:100%">${c.full?'סגירת הגשר ושליחה למשרד':'סגירת הגשר ושליחה למשרד (חסרים נתונים)'}</button>
     <p class="sm">${conn==='on'?'יש חיבור: הגשר יגיע למשרד מיד.':'אין חיבור כרגע: הגשר יישמר בטלפון ויישלח אוטומטית כשיהיה חיבור.'}</p></div>`}
 function rSc(){const r=DB[cur],c=calc(r);
   $('pSc').innerHTML=sendHtml(r,c)+`<div class="big"><div class="${pcls(c.P)}"><span class="sm" style="color:inherit">דרגת עדיפות P</span><b>${c.P||'—'}</b></div><div><span class="sm">ציון דחיפות S</span><b>${c.S??'—'}</b></div></div>
-  <div class="sec"><h3>בקרת שלמות <span class="${c.full?'good':'bad'}" style="font-size:15px">${c.full?'שלם':'חסרים נתונים'}</span></h3><ul class="chk">${c.ck.map(([t,v,p])=>`<li><span>${t}</span>${v?`<button class="del bad" data-go="${p}">${v} – לתיקון</button>`:'<span class="good">0</span>'}</li>`).join('')}</ul></div>
+  <div class="sec"><h3>בקרת שלמות <span class="${c.full?'good':'bad'}" style="font-size:15px">${c.full?'שלם':'חסרים נתונים'}</span></h3><ul class="chk">${c.ck.map(([t,v,p])=>`<li><span>${t}</span>${v?`<button class="del bad okro" data-go="${p}">${v} – לתיקון</button>`:'<span class="good">0</span>'}</li>`).join('')}</ul></div>
   <div class="sec"><h3>שלב 1 – דרגת עדיפות</h3><table>
    <tr><td>החומרה הגבוהה אחרי הפחתה לפי חשיבות</td><td class="n">${c.c16||'—'}</td></tr>
    <tr><td>רכיבים חשובים בחומרה 3 ומעלה</td><td class="n">${c.c17}</td></tr>
@@ -487,12 +527,12 @@ function rSc(){const r=DB[cur],c=calc(r);
    <tr><td><b>S</b></td><td class="n">${c.S??'—'}</td></tr></table>
    ${c.nv12?'<p class="warn">נדרשת בדיקה חוזרת: רכיב 1 או 2 לא נראה.</p>':''}</div>
   <div class="sec"><h3>דירוג הרכיבים</h3><div class="grid15">${c.comps.map(x=>`<div><b>${esc(x.rt==='לא רלוונטי'?'ל"ר':x.rt==='לא נראה'?'ל"נ':x.rt||'—')}</b>${x.n}</div>`).join('')}</div></div>
-  <div class="sec"><button class="btn gh" id="cpOne" style="width:100%">העתקת שורת הסיכום של הגשר</button><p class="sm" id="cpOneMsg" aria-live="polite"></p></div>`;
+  <div class="sec"><button class="btn gh okro" id="cpOne" style="width:100%">העתקת שורת הסיכום של הגשר</button><p class="sm" id="cpOneMsg" aria-live="polite"></p></div>`;
   if(r.closed&&r.closed.by){const id=cur;nameOf(r.closed.by).then(n=>{const el=$('sentBy');if(n&&el&&cur===id)el.textContent=n+' · '+new Date(r.closed.at).toLocaleString('he-IL')})}
 }
 
 // ===== events =====
-const set=(fn)=>{const r=DB[cur];fn(r);r.t=Date.now();r.by=me;r.dirty=true;save();head();queue(cur)};
+const set=(fn)=>{const r=DB[cur];if(!canEdit(cur)){lockBar();return}fn(r);r.t=Date.now();r.by=me;r.dirty=true;save();head();queue(cur)};
 function gpsHtml(r){const g=r.f.gps;return `<div class="gps"><button class="btn" id="gpsBtn" type="button">📍 מיקום נוכחי – הזנה אוטומטית</button>
   <p class="sm" id="gpsMsg" aria-live="polite">${g?`נקלט: ${(+g.lat).toFixed(5)}, ${(+g.lon).toFixed(5)}${g.acc?' · דיוק כ-'+Math.round(g.acc)+' מ׳':''}`:'הקואורדינטות יומרו אוטומטית לרשת ישראל (ITM).'}</p>
   <div id="gpsAlt" hidden><label class="fl" style="margin:0"><span class="lb">הדבקת מיקום מגוגל מפות</span><input id="gpsPaste" placeholder="למשל 32.79402, 34.98961" inputmode="decimal" dir="ltr"></label>
@@ -515,6 +555,23 @@ $('pId').addEventListener('click',e=>{if(e.target.id==='idOk'){set(r=>{r.idOk=tr
   if(e.target.id==='gpsBtn'){const m=$('gpsMsg'),alt=()=>{$('gpsAlt').hidden=false;m.textContent='הטלפון לא מסר מיקום לדף הזה. אפשר להדביק את המיקום מגוגל מפות:'};
     m.textContent='מאתר מיקום…';
     try{if(!navigator.geolocation)return alt();navigator.geolocation.getCurrentPosition(p=>applyLL(p.coords.latitude,p.coords.longitude,p.coords.accuracy),alt,{enableHighAccuracy:true,timeout:10000,maximumAge:0})}catch(x){alt()}}});
+// חומר רקע מהמשרד: מוצג רק בלחיצה. תמונה נשמרת בטלפון אחרי פתיחה ראשונה (אפשר לראות שוב בלי קליטה)
+const BGI={};
+async function bgInfo(id){if(BGI[id])return BGI[id];if(!me)throw new Error('off');const j=await api('bg',{id},60000);BGI[id]=j;return j}
+function b64Blob(b64,mime){const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:mime})}
+function openRep(j){const a=document.createElement('a');a.href=URL.createObjectURL(b64Blob(j.data,j.mime));a.target='_blank';a.rel='noopener';a.download=j.name;document.body.appendChild(a);a.click();a.remove()}
+async function showBg(kind,fid){const id=cur,m=$('bgMsg');const say=t=>{if(m&&cur===id)m.innerHTML=t};
+  try{
+    if(kind==='pic'){const k='bg|'+id;if(MEM[k]){$('ovImg').src=MEM[k];$('ov').hidden=false;say('');return}
+      say('טוען מהמשרד…');const i=await bgInfo(id);if(!i.pic){say('אין תמונה כללית למבנה הזה.');return}
+      const j=await api('bgfile',{fid:i.pic.fid},120000),d='data:'+j.mime+';base64,'+j.data;putPh(k,d);$('ovImg').src=d;$('ov').hidden=false;say('');return}
+    say('טוען מהמשרד…');const i=await bgInfo(id);const rs=i.reports||[];
+    if(!rs.length){say('אין עדיין דוח מידע היסטורי למבנה הזה.');return}
+    if(rs.length>1&&!fid){say('יש כמה דוחות:'+rs.map(x=>`<br><button class="btn gh okro" type="button" data-rep="${esc(x.fid)}" style="width:100%;margin-top:6px">${esc(x.name)}</button>`).join(''));return}
+    say('מוריד את הדוח…');const j=await api('bgfile',{fid:fid||rs[0].fid},180000);openRep(j);say('הדוח נפתח: '+esc(j.name))}
+  catch(e){say(!me||!navigator.onLine?'צריך קליטה כדי לפתוח חומר מהמשרד.':'לא הצלחתי לפתוח. נסו שוב.')}}
+$('pId').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='bgPic')showBg('pic');else if(t.id==='bgRep')showBg('rep');else if(t.dataset.rep)showBg('rep',t.dataset.rep)});
+$('ovX').addEventListener('click',()=>{$('ov').hidden=true;$('ovImg').removeAttribute('src')});
 $('pId').addEventListener('change',e=>{if(e.target.id!=='gpsPaste')return;const v=parsePos(e.target.value),m=$('gpsMsg');
   if(!v){m.textContent='לא זיהיתי קואורדינטות. הדביקו שני מספרים, למשל 32.79402, 34.98961';return}
   if(v.itm){set(r=>{r.f['1.10']=String(v.itm.N);r.f['1.11']=String(v.itm.E)});rId();return}
@@ -533,12 +590,15 @@ $('pCo').addEventListener('change',e=>{const t=e.target,dv=t.closest('.def');if(
 $('pCo').addEventListener('input',e=>{const t=e.target;if(t.dataset.df!=='t')return;const i=+t.closest('.def').dataset.i;set(r=>{r.df[i].t=t.value})});
 $('pCo').addEventListener('focusout',e=>{const t=e.target;if(t.dataset.df==='t'){const n=DB[cur].df[+t.closest('.def').dataset.i]?.c;if(n&&DB[cur].df[+t.closest('.def').dataset.i].k==='17.01')reComp(n)}});
 $('pFl').addEventListener('click',e=>{const b=e.target.closest('[data-v]'),s=e.target.closest('[data-fl]');if(b&&s){set(r=>{r.fl[s.dataset.fl]=b.dataset.v});rFl()}});
+$('pFl').addEventListener('change',e=>{const t=e.target;if(!t.dataset.flp||!t.files[0])return;const i=t.dataset.flp;
+  shrink(t.files[0],d=>{const k=cur+'|f|'+i+'|'+Date.now();putPh(k,d);set(r=>{r.fl.ph=r.fl.ph||{};(r.fl.ph[i]=r.fl.ph[i]||[]).push(k)});rFl()})});
 $('pFl').addEventListener('input',e=>{const t=e.target;if(t.dataset.fd)set(r=>{(r.fl.d=r.fl.d||{})[t.dataset.fd]=t.value});if(t.dataset.rp)set(r=>{r.rp[t.dataset.rp]=t.value})});
 $('pPh').addEventListener('change',e=>{const t=e.target;if(!t.dataset.gp||!t.files[0])return;const g=t.dataset.gp;shrink(t.files[0],d=>{const k=cur+'|g|'+g;putPh(k,d);set(r=>{r.gp[g]=k});rPh()})});
 $('pSc').addEventListener('click',e=>{const t=e.target;if(t.dataset.go)go(t.dataset.go);if(t.id==='cpOne')copy([sumRow(cur)],'cpOneMsg',true);
   if(t.id==='close'){const c=calc(DB[cur]);if(!c.full&&!t.dataset.arm){t.dataset.arm=1;t.textContent='חסרים נתונים – ללחוץ שוב כדי לשלוח בכל זאת';setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='סגירת הגשר ושליחה למשרד (חסרים נתונים)'}},4000);return}
     set(r=>{r.closed={at:Date.now(),by:me}});clearTimeout(syncT[cur]);rSc();sync(cur);scrollTo(0,0)}
-  if(t.id==='reopen'){set(r=>{r.closed=null});rSc()}});
+  if(t.id==='reopen'){t.disabled=true;claim(cur).then(okc=>{if(!okc){t.disabled=false;const m=$('lkMsg');t.textContent=m&&m.textContent?m.textContent:'צריך קליטה כדי לפתוח מחדש';return}
+    const r=DB[cur];r.closed=null;r.t=Date.now();r.by=me;r.dirty=true;save();queue(cur);renderPane()})}});
 
 // ===== export =====
 const SUMH=['מספר מבנה','שם מבנה','תאריך','סוקר','מצב הטופס','C','I','דגל אדום','P','S','PIav','PIcrit','D_cond','D_imp','D_prev','K_u','K_s','בדיקה חוזרת','שנת בנייה','מרחק מההעתק',...CO.map(c=>'רכיב '+c[0])];
