@@ -1,6 +1,6 @@
 // Service worker: keeps the app working without reception.
 // When changing files, bump the cache name (v2, v3, ...).
-const CACHE = 'haifa-early-v7';
+const CACHE = 'haifa-early-v8';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

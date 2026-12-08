@@ -89,7 +89,7 @@ h2{font-size:20px;margin:22px 0 8px}
   </div>
   <p class="sm" id="cpMsg" aria-live="polite"></p>
   <p class="sm">הרשימה: <span id="brN"></span>מבנים מגיליון "מצאי גשרים" שבטופס האקסל (מתעדכנת מהמשרד). כל שינוי נשמר בטלפון ונשלח למשרד כשיש חיבור. גשר שנסגר נשמר במשרד כקובץ אקסל נפרד בתיקייה "סקירות".</p>
-  <p class="sm" id="ver">גרסה 0.7.2</p>
+  <p class="sm" id="ver">גרסה 0.7.3</p>
 </section>
 
 <!-- BRIDGE -->
@@ -502,7 +502,7 @@ function defHtml(d,i,n){const miss=!d.k||!d.s||!d.e;
   <div class="lab">היקף (Ex)${!d.k||!d.s?' – בוחרים קודם חומרה':d.s===5?' – בחומרה 5 ההיקף לא משנה את הציון (5.0)':d.s>1?' – A לא אפשרי עם חומרה מעל 1':''}</div><div class="seg">${EXT.map(v=>`<button data-ext="${v}" class="${d.e===v?'on':''}" title="${EXL[v]}"${d.k&&d.s&&!(v==='A'&&d.s>1)?'':' disabled'}>${v}</button>`).join('')}</div>
   <p class="sm">${EXT.map(v=>v+' '+EXL[v]).join(' · ')}</p>
   <div class="lab">הערות${d.k==='17.01'?' (חובה בקוד 17.01)':''}</div><textarea data-df="t" rows="2">${esc(d.t||'')}</textarea>
-  <div class="ph">${(d.ph||[]).map(k=>phSrc(DB[cur],k)?`<img src="${phSrc(DB[cur],k)}" alt="">`:'').join('')}<label>+ צילום${d.s>=3?' (חובה)':''}<input type="file" accept="image/*" capture="environment" data-phd="${i}"></label></div>
+  <div class="ph">${(d.ph||[]).map(k=>phSrc(DB[cur],k)?`<img src="${phSrc(DB[cur],k)}" alt="">`:'').join('')}${(d.ph||[]).length<4?`<label>+ צילום${d.s>=3?' (חובה)':''}<input type="file" accept="image/*" capture="environment" data-phd="${i}"></label>`:'<span class="sm">עד 4 תמונות לפגם</span>'}</div>
   ${miss?'<p class="warn">חסר: '+[!d.k&&'קוד',!d.s&&'חומרה',!d.e&&'היקף'].filter(Boolean).join(', ')+'</p>':''}
   ${d.k==='17.01'&&!(d.t||'').trim()?'<p class="warn">בקוד 17.01 חובה לתאר את הפגם</p>':''}
   ${d.s>=3&&!(d.ph||[]).length?'<p class="warn">פגם בחומרה 3 ומעלה חייב תמונה</p>':''}</div>`;
@@ -513,13 +513,13 @@ function rFl(){const r=DB[cur],c=calc(r);
    <div class="flag"><span>1. חומרה 5 ברכיב חשוב (1–9)<br><span class="sm">מחושב אוטומטית מהרכיבים</span></span><b>${c.autoFlag?'כן':'לא'}</b></div>
    ${FLAGS.map((t,i)=>`<div class="flag"><span>${i+2}. ${t}</span><div class="seg" data-fl="${i+2}">${['כן','לא'].map(v=>`<button data-v="${v}" class="${r.fl[i+2]===v?'on':''}">${v}</button>`).join('')}</div></div>
      ${r.fl[i+2]==='כן'?`<label class="fl"><span class="lb">מיקום ותיאור${i+2===7?' (חובה)':''}</span><input data-fd="${i+2}" value="${esc((r.fl.d||{})[i+2]||'')}"></label>
-     <div class="ph">${(((r.fl.ph||{})[i+2])||[]).map(k=>phSrc(r,k)?`<img src="${phSrc(r,k)}" alt="">`:'').join('')}<label>+ צילום (חובה)<input type="file" accept="image/*" capture="environment" data-flp="${i+2}"></label></div>
+     <div class="ph">${(((r.fl.ph||{})[i+2])||[]).map(k=>phSrc(r,k)?`<img src="${phSrc(r,k)}" alt="">`:'').join('')}${(((r.fl.ph||{})[i+2])||[]).length<3?`<label>+ צילום (חובה)<input type="file" accept="image/*" capture="environment" data-flp="${i+2}"></label>`:'<span class="sm">עד 3 תמונות לדגל</span>'}</div>
      ${(((r.fl.ph||{})[i+2])||[]).length?'':'<p class="warn">דגל אדום חייב תמונה</p>'}`:''}`).join('')}</div>
   <div class="sec"><h3>התראה למשרד</h3><p class="sm">אין צורך לדווח ידנית. כשגשר עם דגל אדום נשלח למשרד, נשלח אוטומטית מייל ל-${ALERT_TO} עם פרטי המבנה, הדגלים ותמונות הדגלים.${r.rp&&r.rp.t?'<br>התראה נשלחה: '+esc(String(r.rp.t).replace('T',' ')):''}</p></div>`;
 }
 function rPh(){const r=DB[cur],uc=/מעבר תחתי|מובל/.test(r.f['2.1']||'');
   $('pPh').innerHTML=`<p class="sm" style="margin-top:14px">מצלמים לפי הסדר. P1 היא התמונה המובילה. ${uc?'במעבר תחתי או מובל: עד 6 תמונות.':'בגשר: עד 10 תמונות.'}</p><div class="sec">`+
-  GP.filter(g=>uc?g[3]:g[2]).map(([k,t])=>{const p=r.gp[k];return `<div class="flag"><span><b>${k}</b> ${t}<br><span class="sm" dir="ltr">${esc(cur)}_${k}</span></span><div class="ph">${p&&phSrc(r,p)?`<img src="${phSrc(r,p)}" alt="">`:''}<label>${p?'החלפה':'צילום'}<input type="file" accept="image/*" capture="environment" data-gp="${k}"></label></div></div>`}).join('')+'</div>';
+  GP.filter(g=>uc?g[3]:g[2]).map(([k,t])=>{const p=r.gp[k];return `<div class="flag"><span><b>${k}</b> ${t}<br><span class="sm" dir="ltr">${k}</span></span><div class="ph">${p&&phSrc(r,p)?`<img src="${phSrc(r,p)}" alt="">`:''}<label>${p?'החלפה':'צילום'}<input type="file" accept="image/*" capture="environment" data-gp="${k}"></label></div></div>`}).join('')+'</div>';
 }
 function sendHtml(r,c){
   if(r.closed)return `<div class="sent${r.dirty?' wait':''}"><b>${r.dirty?'הגשר נסגר וממתין לשליחה':'הגשר נסגר ונשלח למשרד ✓'}</b><br><span id="sentBy">${new Date(r.closed.at).toLocaleString('he-IL')}</span>${r.err?'<br>'+esc(r.err):r.dirty?'<br>יישלח אוטומטית כשיהיה חיבור.':''}${!r.dirty&&r.xs?'<br>קובץ האקסל נשמר במשרד: '+esc(r.xs.file)+(r.xs.S!==''&&r.xs.S!=null&&r.xs.S!==c.S?'<br><b>שימו לב: הציון באקסל ('+esc(r.xs.S)+') שונה מהציון באפליקציה</b>':''):''}</div>
