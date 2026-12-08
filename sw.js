@@ -1,6 +1,6 @@
 // Service worker: keeps the app working without reception.
 // When changing files, bump the cache name (v2, v3, ...).
-const CACHE = 'haifa-early-v5';
+const CACHE = 'haifa-early-v6';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -17,8 +17,8 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;               // sending to the office always goes to the network
   const url = new URL(req.url);
-  if (url.origin !== location.origin) {           // fonts: cache first
-    if (/fonts\.(googleapis|gstatic)\.com$/.test(url.hostname)) {
+  if (url.origin !== location.origin) {           // fonts + pdf.js: cache first
+    if (/fonts\.(googleapis|gstatic)\.com$|^cdn\.jsdelivr\.net$/.test(url.hostname)) { // + pdf.js (הצגת דוחות)
       e.respondWith(caches.match(req).then(r => r || fetch(req).then(res => {
         const cp = res.clone(); caches.open(CACHE).then(c => c.put(req, cp)); return res;
       })));

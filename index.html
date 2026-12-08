@@ -88,7 +88,7 @@ h2{font-size:20px;margin:22px 0 8px}
   </div>
   <p class="sm" id="cpMsg" aria-live="polite"></p>
   <p class="sm">הרשימה: <span id="brN"></span>מבנים מגיליון "מצאי גשרים" שבטופס האקסל (מתעדכנת מהמשרד). כל שינוי נשמר בטלפון ונשלח למשרד כשיש חיבור. גשר שנסגר נשמר במשרד כקובץ אקסל נפרד בתיקייה "סקירות".</p>
-  <p class="sm" id="ver">גרסה 0.7.0</p>
+  <p class="sm" id="ver">גרסה 0.7.1</p>
 </section>
 
 <!-- BRIDGE -->
@@ -171,6 +171,15 @@ td.n{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap;font-w
 .bgb{display:flex;gap:8px;flex-wrap:wrap}.bgb .btn{flex:1;min-width:140px}
 #ov{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px}
 #ov[hidden]{display:none}
+#rv{position:fixed;inset:0;background:#3a3633;z-index:60;display:flex;flex-direction:column}
+#rv[hidden]{display:none}
+.rvh{display:flex;gap:8px;align-items:center;padding:8px 10px;background:#1a1817;color:#fff}
+.rvh b{flex:1;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rvh .btn{color:#fff;border-color:#fff;min-height:40px;padding:4px 12px}
+#rvB{flex:1;overflow:auto;padding:8px;-webkit-overflow-scrolling:touch}
+#rvB canvas{display:block;margin:0 auto 8px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+#rvB img{display:block;max-width:100%;margin:0 auto 8px}
+#rvB .sm{color:#eee;text-align:center;padding:20px}
 #ov img{max-width:100%;max-height:82vh;border-radius:8px;background:#fff}
 #ov .btn{margin-top:12px;color:#fff;border-color:#fff;min-width:160px}
 .xl{border-radius:12px;padding:10px 12px;margin-top:14px;background:var(--field);font-size:14px}
@@ -180,6 +189,7 @@ td.n{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap;font-w
 </div>
 
 <div id="ov" hidden><img id="ovImg" alt="תמונה כללית מהמצאי"><button class="btn" id="ovX" type="button">סגירה</button></div>
+<div id="rv" hidden><div class="rvh"><b id="rvT"></b><button class="btn" id="rvZ" type="button">הגדלה</button><button class="btn" id="rvX" type="button">סגירה</button></div><div id="rvB"></div></div>
 <nav class="tabs" id="tabs" hidden><div>
   <button data-p="pId">תעודת<br>זהות</button>
   <button data-p="pCo">רכיבים<br>ופגמים</button>
@@ -204,7 +214,7 @@ const L={
  bear:['סמכים אלסטומריים','Pot Bearings','Spherical bearings','Disk Bearings','אין סמכים (מונוליטי)','אחר'],
  joint:['Rubber Cushion Seals','Compression Seals','תפרים מודולריים Modular Strip Seals','תפרים טמונים Buried Joints','תפרי אספלט פלג Asphalt Plug Joints','תפרי אצבעות Finger Joints','אין תפרים','אחר'],
  yn:['כן','לא'],ynp:['כן','לא','חלקי'],wx:['בהיר','מעונן','גשום','אחר'],imp:['1','2','3'],
- sv:['חמזה דחלה','אברהים בולוס',"נור נג'מי",'רועי בראשי','טל מועלם','כפיר מזרחי','עזרא מועלם','שבי מועלם'],
+ sv:['חמזה דחלה','אברהים בולוס',"נור נג'מי",'רועי בראשי','טל מועלם','כפיר מזרחי','עזרא מועלם','שבי מועלם','אלכסיי פרפלקין'],
  lanes:['-',...Array.from({length:13},(_,i)=>String(i))],lanes0:Array.from({length:13},(_,i)=>String(i)),spans:Array.from({length:40},(_,i)=>String(i+1)),
  d19:Array.from({length:9},(_,i)=>String(i+1)),d09:Array.from({length:10},(_,i)=>String(i)),years:Array.from({length:127},(_,i)=>String(2026-i)),
  hgt:Array.from({length:41},(_,i)=>(2+i/10).toFixed(1))
@@ -309,7 +319,11 @@ async function api(a,body,ms=60000){
     const j=await r.json();if(!j.ok){const e=new Error(j.err||'server');e.code=j.err;e.by=j.by;throw e}return j}
   finally{clearTimeout(to)}}
 function mergeRemote(){let ch=false;
-  for(const id in REM){const v=REM[id],l=DB[id];if(!l||(!l.dirty&&(v.t||0)>(l.t||0))){DB[id]=migrate(Object.assign(clone(v),{dirty:false}));ch=true}}
+  // גשר שתפסתי: עותק המשרד נכנס רק אם הוא חדש יותר ואין אצלי שינויים שלא נשלחו.
+  // גשר שלא תפסתי: עותק המשרד קובע תמיד (טיוטה ישנה בטלפון לא דורסת עבודה של סוקר אחר).
+  for(const id in REM){const v=REM[id],l=DB[id];
+    const take=!l||(held(id)?(!l.dirty&&(v.t||0)>(l.t||0)):((v.t||0)!==(l.t||0)||l.dirty||!!l.closed!==!!v.closed));
+    if(take){DB[id]=migrate(Object.assign(clone(v),{dirty:false,err:''}));ch=true}}
   if(!ch)return;save();if(!cur)renderList();else{$('tt').textContent=DB[cur].f['1.2']||cur;renderPane()}}
 const syncing={},syncT={};
 function queue(id,ms=4000){clearTimeout(syncT[id]);syncT[id]=setTimeout(()=>sync(id),ms)}
@@ -335,7 +349,8 @@ async function pull(){try{const j=await api('list',null,30000);j.recs.forEach(v=
 async function claim(id){const m=$('lkMsg');if(!me){if(m)m.textContent='אין חיבור למשרד. כדי לתפוס גשר צריך קליטה.';return false}
   if(m)m.textContent='בודק מול המשרד…';
   try{const j=await api('claim',{id},30000);if(!MINE.includes(id))MINE.push(id);LOCKS[id]=me;saveLocks();
-    if(j.rec&&(!DB[id]||(!DB[id].dirty&&(j.rec.t||0)>(DB[id].t||0)))){DB[id]=migrate(Object.assign(clone(j.rec),{dirty:false}));save()}
+    // אחרי תפיסה עובדים על עותק המשרד (אלא אם יש בטלפון שינויים שלי שעוד לא נשלחו)
+    if(j.rec&&!(DB[id]&&DB[id].dirty&&j.rec.savedBy===me)){DB[id]=migrate(Object.assign(clone(j.rec),{dirty:false,err:''}));REM[id]=j.rec;save()}
     return true}
   catch(e){if(e&&e.code==='locked'){LOCKS[id]=e.by||'סוקר אחר';saveLocks();if(m)m.textContent='הגשר כבר בעבודה אצל '+(e.by||'סוקר אחר')+'.'}
     else if(m)m.textContent='לא הצלחתי להתחבר למשרד. נסו שוב כשיש קליטה.';lockBar();return false}}
@@ -451,9 +466,10 @@ function lockBar(){if(!cur)return;const r=DB[cur],id=cur,ed=canEdit(id),lb=$('lo
 $('lockBar').addEventListener('click',async e=>{if(e.target.id!=='lkGo')return;e.target.disabled=true;if(await claim(cur)){renderPane()}else e.target.disabled=false});
 
 function rId(){const r=DB[cur];
-  $('pId').innerHTML=`<p class="sm" style="margin-top:14px">השדות ממולאים מהמצאי. שדות עם 🔒 נעולים: הערך מהמצאי סופי (שדה כזה פתוח למילוי רק כשאין לו ערך במצאי). שדות בצהוב (4.21, 7.8, ס-1 עד ס-3) ממולאים בשטח.</p>`+
+  $('pId').innerHTML=`<div class="sec bgtop"><div class="bgb"><button class="btn okro" id="bgPic" type="button">📷 תמונה כללית</button><button class="btn okro" id="bgRep" type="button">📄 דוח מידע היסטורי</button></div><p class="sm" id="bgMsg" aria-live="polite"></p></div>
+  <p class="sm" style="margin-top:14px">השדות ממולאים מהמצאי. שדות עם 🔒 נעולים: הערך מהמצאי סופי (שדה כזה פתוח למילוי רק כשאין לו ערך במצאי). שדות בצהוב (4.21, 7.8, ס-1 עד ס-3) ממולאים בשטח.</p>`+
   ID.map(([g,fs])=>`<div class="sec"><h3>${g}</h3>${fs.map(([k,lb,t,l,fld])=>{const v=r.f[k]??'',lk=locked(cur,k);
-    let inp=t==='u'?`<div class="bgb"><button class="btn okro" id="bgPic" type="button">📷 תמונה כללית</button><button class="btn okro" id="bgRep" type="button">📄 דוח מידע היסטורי</button></div><p class="sm" id="bgMsg" aria-live="polite"></p>`:
+    let inp=t==='u'?'<span class="sm">בראש העמוד: תמונה כללית ודוח מידע היסטורי</span>':
       lk?(t==='ta'?`<textarea rows="2" readonly>${esc(v)}</textarea>`:`<input value="${esc(v)}" readonly>`):
       t==='h'?hgtHtml(v):
       t==='ro'?`<input value="${esc(v)}" readonly dir="ltr">`:t==='ta'?`<textarea data-k="${k}" rows="2">${esc(v)}</textarea>`:
@@ -556,19 +572,37 @@ $('pId').addEventListener('click',e=>{if(e.target.id==='idOk'){set(r=>{r.idOk=tr
     m.textContent='מאתר מיקום…';
     try{if(!navigator.geolocation)return alt();navigator.geolocation.getCurrentPosition(p=>applyLL(p.coords.latitude,p.coords.longitude,p.coords.accuracy),alt,{enableHighAccuracy:true,timeout:10000,maximumAge:0})}catch(x){alt()}}});
 // חומר רקע מהמשרד: מוצג רק בלחיצה. תמונה נשמרת בטלפון אחרי פתיחה ראשונה (אפשר לראות שוב בלי קליטה)
-const BGI={};
+const BGI={};// מטמון לשיחה הנוכחית
 async function bgInfo(id){if(BGI[id])return BGI[id];if(!me)throw new Error('off');const j=await api('bg',{id},60000);BGI[id]=j;return j}
 function b64Blob(b64,mime){const s=atob(b64),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:mime})}
-function openRep(j){const a=document.createElement('a');a.href=URL.createObjectURL(b64Blob(j.data,j.mime));a.target='_blank';a.rel='noopener';a.download=j.name;document.body.appendChild(a);a.click();a.remove()}
+// הצגת הדוח בתוך האפליקציה (PDF דרך pdf.js), בלי הורדה לטלפון
+let pdfLib=null,rvDoc=null,rvZoom=1;
+const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.4.168/';
+async function getPdfLib(){if(pdfLib)return pdfLib;const m=await import(PDFJS+'build/pdf.min.mjs');
+  m.GlobalWorkerOptions.workerSrc=PDFJS+'build/pdf.worker.min.mjs';return pdfLib=m}
+async function rvRender(){const B=$('rvB');B.innerHTML='';if(!rvDoc)return;const W=Math.max(300,B.clientWidth-16)*rvZoom,dpr=Math.min(2,devicePixelRatio||1);
+  for(let i=1;i<=rvDoc.numPages;i++){const pg=await rvDoc.getPage(i),v0=pg.getViewport({scale:1}),sc=W/v0.width,v=pg.getViewport({scale:sc*dpr});
+    const c=document.createElement('canvas');c.width=v.width;c.height=v.height;c.style.width=Math.round(v.width/dpr)+'px';B.appendChild(c);
+    await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;if($('rv').hidden)return}}
+async function openRep(j){$('rvT').textContent=j.name;$('rv').hidden=false;rvZoom=1;$('rvZ').textContent='הגדלה';const B=$('rvB');rvDoc=null;
+  if(/^image\//.test(j.mime)){B.innerHTML=`<img src="data:${j.mime};base64,${j.data}" alt="">`;return}
+  if(j.mime!=='application/pdf'){B.innerHTML='<p class="sm">אי אפשר להציג קובץ מסוג זה באפליקציה. אפשר לפתוח אותו ב-Drive של המשרד.</p>';return}
+  B.innerHTML='<p class="sm">פותח את הדוח…</p>';
+  try{const L=await getPdfLib(),bin=atob(j.data),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    rvDoc=await L.getDocument({data:u,cMapUrl:PDFJS+'cmaps/',cMapPacked:true,standardFontDataUrl:PDFJS+'standard_fonts/',disableFontFace:true}).promise;await rvRender()}
+  catch(e){B.innerHTML='<p class="sm">לא הצלחתי להציג את הדוח. בדקו קליטה ונסו שוב.</p>'}}
+$('rvX').addEventListener('click',()=>{$('rv').hidden=true;$('rvB').innerHTML='';rvDoc=null});
+$('rvZ').addEventListener('click',()=>{rvZoom=rvZoom===1?2:1;$('rvZ').textContent=rvZoom===1?'הגדלה':'הקטנה';rvRender()});
 async function showBg(kind,fid){const id=cur,m=$('bgMsg');const say=t=>{if(m&&cur===id)m.innerHTML=t};
   try{
     if(kind==='pic'){const k='bg|'+id;if(MEM[k]){$('ovImg').src=MEM[k];$('ov').hidden=false;say('');return}
       say('טוען מהמשרד…');const i=await bgInfo(id);if(!i.pic){say('אין תמונה כללית למבנה הזה.');return}
-      const j=await api('bgfile',{fid:i.pic.fid},120000),d='data:'+j.mime+';base64,'+j.data;putPh(k,d);$('ovImg').src=d;$('ov').hidden=false;say('');return}
+      const j=await api('bgfile',{fid:i.pic.fid},120000),d='data:'+j.mime+';base64,'+j.data;putPh(k,d);$('ovImg').src=d;$('ov').hidden=false;say(i.pic.from?'למבנה הזה אין תמונה משלו – מוצגת התמונה של המבנה הראשי ('+esc(i.pic.from)+').':'');return}
     say('טוען מהמשרד…');const i=await bgInfo(id);const rs=i.reports||[];
     if(!rs.length){say('אין עדיין דוח מידע היסטורי למבנה הזה.');return}
-    if(rs.length>1&&!fid){say('יש כמה דוחות:'+rs.map(x=>`<br><button class="btn gh okro" type="button" data-rep="${esc(x.fid)}" style="width:100%;margin-top:6px">${esc(x.name)}</button>`).join(''));return}
-    say('מוריד את הדוח…');const j=await api('bgfile',{fid:fid||rs[0].fid},180000);openRep(j);say('הדוח נפתח: '+esc(j.name))}
+    const fromTxt=i.from?'למבנה הזה אין דוח משלו – הדוח של המבנה הראשי ('+esc(i.from)+'). ':'';
+    if(rs.length>1&&!fid){say(fromTxt+'יש כמה דוחות:'+rs.map(x=>`<br><button class="btn gh okro" type="button" data-rep="${esc(x.fid)}" style="width:100%;margin-top:6px">${esc(x.name)}</button>`).join(''));return}
+    say('טוען את הדוח…');const j=await api('bgfile',{fid:fid||rs[0].fid},180000);say(fromTxt);openRep(j)}
   catch(e){say(!me||!navigator.onLine?'צריך קליטה כדי לפתוח חומר מהמשרד.':'לא הצלחתי לפתוח. נסו שוב.')}}
 $('pId').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.id==='bgPic')showBg('pic');else if(t.id==='bgRep')showBg('rep');else if(t.dataset.rep)showBg('rep',t.dataset.rep)});
 $('ovX').addEventListener('click',()=>{$('ov').hidden=true;$('ovImg').removeAttribute('src')});
