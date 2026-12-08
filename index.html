@@ -88,7 +88,7 @@ h2{font-size:20px;margin:22px 0 8px}
   </div>
   <p class="sm" id="cpMsg" aria-live="polite"></p>
   <p class="sm">הרשימה: <span id="brN"></span>מבנים מגיליון "מצאי גשרים" שבטופס האקסל (מתעדכנת מהמשרד). כל שינוי נשמר בטלפון ונשלח למשרד כשיש חיבור. גשר שנסגר נשמר במשרד כקובץ אקסל נפרד בתיקייה "סקירות".</p>
-  <p class="sm" id="ver">גרסה 0.5.1</p>
+  <p class="sm" id="ver">גרסה 0.6.0</p>
 </section>
 
 <!-- BRIDGE -->
@@ -101,6 +101,10 @@ h2{font-size:20px;margin:22px 0 8px}
 .fl input,.fl select,.fl textarea,.in2{display:block;width:100%;margin-top:3px;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:var(--bg);padding:8px 12px;font-size:16px}
 .fl.fld input,.fl.fld select{background:var(--field)}
 .fl.fld .lb i{background:var(--mid);color:#fff;border-color:transparent}
+.fl.lk input,.fl.lk select,.fl.lk textarea{background:transparent;border-style:dashed;color:var(--mid)}
+.fl.lk .lb::after{content:" 🔒";font-size:12px}
+.seg button:disabled{opacity:.35}
+.lnk{display:block;padding:10px 0;font-weight:600}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
 @media(max-width:460px){.two{grid-template-columns:minmax(0,1fr)}}
 .note{font-size:13px;color:var(--mute);margin:-8px 0 12px}
@@ -186,26 +190,37 @@ const L={
  bear:['סמכים אלסטומריים','Pot Bearings','Spherical bearings','Disk Bearings','אין סמכים (מונוליטי)','אחר'],
  joint:['Rubber Cushion Seals','Compression Seals','תפרים מודולריים Modular Strip Seals','תפרים טמונים Buried Joints','תפרי אספלט פלג Asphalt Plug Joints','תפרי אצבעות Finger Joints','אין תפרים','אחר'],
  yn:['כן','לא'],ynp:['כן','לא','חלקי'],wx:['בהיר','מעונן','גשום','אחר'],imp:['1','2','3'],
- sv:['חמזה דחלה','אברהים בולוס',"נור נג'מי",'רועי בראשי','טל מועלם','כפיר מזרחי','עזרא מועלם']
+ sv:['חמזה דחלה','אברהים בולוס',"נור נג'מי",'רועי בראשי','טל מועלם','כפיר מזרחי','עזרא מועלם','שבי מועלם'],
+ lanes:['-',...Array.from({length:13},(_,i)=>String(i))],lanes0:Array.from({length:13},(_,i)=>String(i)),spans:Array.from({length:40},(_,i)=>String(i+1)),
+ d19:Array.from({length:9},(_,i)=>String(i+1)),d09:Array.from({length:10},(_,i)=>String(i)),years:Array.from({length:127},(_,i)=>String(2026-i)),
+ hgt:Array.from({length:41},(_,i)=>(2+i/10).toFixed(1))
 };
+// שדות שהמצאי קובע: נעולים כשיש להם ערך במצאי, ופתוחים למילוי רק כשהמצאי ריק
+const LOCK=['1.2','1.4','1.6','ס-5','ס-6','2.1','2.2','10.1','10.2','13.2','13.3','מצ-1','מצ-2','מצ-3'];
+const invVal=(id,k)=>{const p=(INV.pre||{})[id]||{},b=BR.find(x=>x.id===id)||{};let v=p[k];if((v==null||v==='')&&k==='1.2')v=b.n;if((v==null||v==='')&&k==='1.4')v=b.d;return v==null?'':String(v)};
+const locked=(id,k)=>LOCK.includes(k)&&invVal(id,k)!=='';
 // [code,label,type,list,field-filled]
 const ID=[
  ['זיהוי',[['1.1','מספר המבנה (ID)','ro'],['1.2','שם המבנה','t'],['1.4','תיאור כללי (מילולי)','ta'],['1.6','שייך לכביש (מספר כביש)','t'],['1.10','קואורדינטה צפונית N (ITM)','n'],['1.11','קואורדינטה מזרחית E (ITM)','n']]],
  ['פרטי הסקירה',[['ס-1','תאריך הסקירה המוקדמת','d',null,1],['ס-2','שם הסוקר','l','sv',1],['ס-3','מזג אוויר','l','wx',1]]],
  ['חשיבות המבנה וסיכון סיסמי (לחישוב הציון)',[['ס-5','מרחק מקו המרכז של העתק יגור (מ׳)','n'],['ס-6','בתוך תחום אי-הוודאות של העתק יגור, או עד 200 מ׳ מגבולותיו','l','yn'],['ס-7','חשיבות המבנה I (1 = גבוהה, 3 = נמוכה)','l','imp']]],
  ['סיווג',[['2.1','קבוצת סיווג ראשית','l','class'],['2.2','קבוצת סיווג משנית','t'],['2.3','סיווג תפקוד תנועתי (סיווג הדרך בעיר)','l','road'],['2.4','סיווג חירום (ציר חירום או פינוי)','l','emerg']]],
- ['שימוש והיסטוריה',[['3.1','שנת בנייה (ריק = לא ידועה)','n'],['3.2','שנת שיקום אחרון','n'],['3.3','שימוש עיקרי מעל','l','use'],['3.6','מספר נתיבים מעל ("-" בגשר הולכי רגל)','t'],['3.8','שימוש עיקרי מתחת','l','use'],['3.11','מספר נתיבים מתחת','n'],['3.16','מעקף בדרכים קיימות','l','bypass']]],
- ['מידות',[['4.1','מספר מפתחים','n'],['4.3','אורך מבנה כללי (מ׳)','n'],['4.21','ערך שילוט מגבלת גובה קיים בפועל (מ׳)','n',null,1]]],
- ['מבנה',[['5.1','מספר סוגי מבנה עליון / מיסעה (ספרה אחת)','n'],['5.2','סיווג מבנה עליון / מיסעה (לפי המפתחים)','l','deck'],['5.4','סיווג נציב קצה 1','l','abut'],['5.5','סיווג נציב קצה 2','l','abut'],['5.6','מספר סוגי נציבי ביניים','n'],['5.7','סיווג נציבי ביניים','l','pier'],['5.9','סוג סמכים','l','bear'],['5.10','סוג תפרים','l','joint']]],
+ ['שימוש והיסטוריה',[['3.1','שנת בנייה (ריק = לא ידועה)','l','years'],['3.2','שנת שיקום אחרון','l','years'],['3.3','שימוש עיקרי מעל','l','use'],['3.6','מספר נתיבים מעל ("-" בגשר הולכי רגל)','l','lanes'],['3.8','שימוש עיקרי מתחת','l','use'],['3.11','מספר נתיבים מתחת','l','lanes0'],['3.16','מעקף בדרכים קיימות','l','bypass']]],
+ ['מידות',[['4.1','מספר מפתחים','l','spans'],['4.3','אורך מבנה כללי (מ׳)','n'],['4.21','שילוט מגבלת גובה','h',null,1]]],
+ ['מבנה',[['5.1','מספר סוגי מבנה עליון / מיסעה (ספרה אחת)','l','d19'],['5.2','סיווג מבנה עליון / מיסעה (לפי המפתחים)','l','deck'],['5.4','סיווג נציב קצה 1','l','abut'],['5.5','סיווג נציב קצה 2','l','abut'],['5.6','מספר סוגי נציבי ביניים','l','d09'],['5.7','סיווג נציבי ביניים','l','pier'],['5.9','סוג סמכים','l','bear'],['5.10','סוג תפרים','l','joint']]],
  ['עומסים',[['7.8','שילוט הגבלת עומס על המבנה','l','yn',1]]],
- ['היסטוריית אחזקה',[['10.1','Condition PIav מהסקירה המלאה האחרונה (ריק = אין סקירה)','n'],['10.2','Condition PIcrit מהסקירה המלאה האחרונה','n'],['13.2','תאריך ביצוע סקירה ראשונית','d'],['13.3','שנת / תאריך הסקירה השגרתית האחרונה','t'],['מצ-1','גיל המבנה (טווח שנים, מהמצאי)','t'],['מצ-2','הערות מהמצאי','ta']]]
+ ['היסטוריית אחזקה',[['10.1','Condition PIav מהסקירה המלאה האחרונה (ריק = אין סקירה)','n'],['10.2','Condition PIcrit מהסקירה המלאה האחרונה','n'],['13.2','תאריך ביצוע סקירה ראשונית','d'],['13.3','שנת / תאריך הסקירה השגרתית האחרונה','t'],['מצ-1','גיל המבנה (טווח שנים, מהמצאי)','t'],['מצ-2','הערות מהמצאי','ta'],['מצ-3','תמונה מהמצאי','u']]]
 ];
 const CO=[[1,'מבנה עליון: מיסעה, קורות, טבלה','גבוהה מאוד'],[2,'עמודים, נציבי ביניים וקורות ראש','גבוהה מאוד'],[3,'נציבי קצה וקירות כנף','גבוהה'],[4,'יסודות (לפי סימנים)','גבוהה'],[5,'סמכים ומשטחי השענה','גבוהה'],[6,'שיני גזירה','גבוהה'],[7,'תפרי התפשטות','גבוהה'],[8,'מעקות','גבוהה'],[9,'קירות מצח וכרכובים','גבוהה'],[10,'ניקוז ואיטום','בינונית'],[11,'ציפויים וחיפויים','בינונית'],[12,'ערוץ והגנות (מעל נחל בלבד)','בינונית'],[13,'מיסעה ומדרכות על הגשר','בינונית'],[14,'פלטות גישה ומילוי ברמפות','בינונית'],[15,'מדרונות, סוללות וקרקע סביב נציבים','נמוכה']];
 const IMP={'גבוהה מאוד':{red:0,eif:2,f0:0,f1:0},'גבוהה':{red:0,eif:1.5,f0:.3,f1:.075},'בינונית':{red:1,eif:1.2,f0:.6,f1:.15},'נמוכה':{red:2,eif:1,f0:1.2,f1:.3}};
-const EXT=['A','C','E'],EXA={A:0,C:.3,E:.7};
+// היקף לפי נת"י (טבלאות 6, 9): A רק עם חומרה 1; חומרה 5 = 5.0 בלי תוספת היקף
+const EXT=['A','B','C','D','E'],EXA={A:0,B:0,C:.1,D:.3,E:.7};
+const EXL={A:'ללא נזק משמעותי',B:'עד 5%',C:'5%–20%',D:'20%–50%',E:'מעל 50%'};
+const extOk=(s,e)=>!!e&&EXT.includes(e)&&!(e==='A'&&s>1);
 const MP=[null,['שגרתי','שגרתי','שגרתי'],['שגרתי','שגרתי','שגרתי'],['טווח קצר','טווח קצר','שגרתי'],['מיידי','טווח קצר','טווח קצר'],['מיידי','מיידי','מיידי']];
 const SDIV=1.2*1.1*1.5*1.1; // מכפלת המקדמים המקסימליים (K_u 1.32 × K_s 1.65) – S בסולם 0–100
-const FLAGS=['עיוות, שקיעה או הטיה שנראים בעין במבנה העליון או בנציבים','מיסעה שזזה מהסמך או לא יושבת עליו','חתירה שחושפת יסוד','בטון או חלקים שעלולים ליפול על כביש, מדרכה או מסילה פעילים','סכנה בטיחותית'];
+const FLAGS=['עיוות, שקיעה או הטיה שנראים בעין במבנה העליון או בנציבים','מיסעה שזזה מהסמך או לא יושבת עליו','חתירה שחושפת יסוד','בטון או חלקים שעלולים ליפול על כביש, מדרכה או מסילה פעילים','סכנה בטיחותית','מקרה אחר שלא ברשימה (חובה לתאר)'];
+const ALERT_TO='roee@smeng.co.il';
 const GP=[['P1','מבט כללי 1 – המבנה כולו מצד אחד, עם הסביבה (התמונה המובילה)',1,1],['P2','מבט כללי 2 – המבנה כולו מהצד השני',1,1],['P3','חזית 1',1,1],['P4','חזית 2',1,1],['P5','המשך חזית – בגשר ארוך',1,0],['P6','נציב קצה טיפוסי, מרחוק',1,0],['P7','נציב ביניים טיפוסי, אם קיים',1,0],['P8','מבט על המיסעה לאורך הגשר',1,0],['P9','מעקה טיפוסי',1,1],['P10','פנים המבנה – תמונה פנימית של התא',0,1]];
 
 const $=s=>document.getElementById(s);
@@ -213,6 +228,9 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const num=v=>v===''||v==null||isNaN(+v)?null:+v;
 let DB={};try{DB=JSON.parse(localStorage.getItem('haifa-early-v1')||'{}')}catch(e){}
+// מעבר לסולם ההיקף של נת"י (0.6.0): A עם חומרה מעל 1 → B; C הישן (5%–50%, 0.3) → D. הציון לא משתנה.
+const migrate=r=>{if(!r||r.v>=2)return r;(r.df||[]).forEach(d=>{if(d.e==='A'&&d.s>1)d.e='B';else if(d.e==='C')d.e='D'});r.v=2;return r};
+for(const id in DB)migrate(DB[id]);
 let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('haifa-early-v1',JSON.stringify(DB))}catch(e){}},200)};
 
 // photos in IndexedDB (memory fallback)
@@ -229,8 +247,9 @@ function rec(id){
     ID.forEach(([,fs])=>fs.forEach(([k])=>{if(pre[k]!=null&&pre[k]!=='')f[k]=String(pre[k])}));
     if(!f['1.2'])f['1.2']=b.n;if(!f['1.4']&&b.d)f['1.4']=b.d;
     f['1.1']=id;f['ס-1']=today();
-    DB[id]={f,cs:{},df:[],fl:{},rp:{},gp:{},idOk:false,t:0}}
-  return DB[id];
+    DB[id]={f,cs:{},df:[],fl:{},rp:{},gp:{},idOk:false,t:0,v:2}}
+  const r=DB[id];LOCK.forEach(k=>{if(locked(id,k))r.f[k]=invVal(id,k)});
+  return r;
 }
 const started=r=>r&&(r.idOk||r.closed||r.df.length||Object.keys(r.cs).length);
 
@@ -258,6 +277,8 @@ function fault(E,N){const F=DATA.fz;
 // כתובת השרת (Web App של Apps Script בחשבון המשרד). נקבעת אחרי הפריסה.
 const API='https://script.google.com/macros/s/AKfycbwl-PRyFVnxaiLNUM4jgnr2dtCIJRNKWYo5Nmpxafk2BQqpLS0ngk6hRKJpn36IK3kR/exec';
 let me=null;const REM={};let conn='wait';
+// הקצאת מבנים: הסוקר רואה ועובד רק על המבנים שהוקצו לו (גיליון "הקצאות סוקרים" ב-Drive של המשרד)
+const MINE_KEY='haifa-mine';let MINE=null;try{MINE=JSON.parse(localStorage.getItem(MINE_KEY)||'null')}catch(e){}
 const CODE_KEY='haifa-code';
 const code=()=>localStorage.getItem(CODE_KEY)||'';
 function setConn(s){conn=s;const c=$('conn');c.className='conn '+(s==='on'?'on':s==='off'?'off':'');
@@ -269,7 +290,7 @@ async function api(a,body,ms=60000){
     const j=await r.json();if(!j.ok){const e=new Error(j.err||'server');e.code=j.err;throw e}return j}
   finally{clearTimeout(to)}}
 function mergeRemote(){let ch=false;
-  for(const id in REM){const v=REM[id],l=DB[id];if(!l||(!l.dirty&&(v.t||0)>(l.t||0))){DB[id]=Object.assign(clone(v),{dirty:false});ch=true}}
+  for(const id in REM){const v=REM[id],l=DB[id];if(!l||(!l.dirty&&(v.t||0)>(l.t||0))){DB[id]=migrate(Object.assign(clone(v),{dirty:false}));ch=true}}
   if(!ch)return;save();if(!cur)renderList();else{$('tt').textContent=DB[cur].f['1.2']||cur;renderPane()}}
 const syncing={},syncT={};
 function queue(id,ms=4000){clearTimeout(syncT[id]);syncT[id]=setTimeout(()=>sync(id),ms)}
@@ -283,13 +304,14 @@ async function sync(id){const r=DB[id];if(!r||!r.dirty||!me)return showSync();
     const res=await api('save',{id,rec:body},120000);
     REM[id]=body;if(conn!=='on')ok();
     if(DB[id]){if(res.xlsx)DB[id].xs={file:res.xlsx,S:res.S,P:res.P,at:Date.now()};if(DB[id].t===t0){DB[id].dirty=false;DB[id].err=''}}save();
-  }catch(e){r.err=e&&e.code==='code'?'קוד הכניסה לא תקין – יש לפנות למשרד':'השליחה נכשלה, ננסה שוב';if(e&&e.code==='code'){me=null;why='קוד הכניסה לא תקין.';setConn('off')}save()}
+  }catch(e){r.err=e&&e.code==='code'?'קוד הכניסה לא תקין – יש לפנות למשרד':e&&e.code==='assigned'?'המבנה לא מוקצה לך – יש לפנות למשרד':'השליחה נכשלה, ננסה שוב';if(e&&e.code==='code'){me=null;why='קוד הכניסה לא תקין.';setConn('off')}save()}
   syncing[id]=false;showSync();if(DB[id]&&DB[id].dirty&&DB[id].t!==t0)queue(id)}
 function flushAll(){for(const id in DB)if(DB[id].dirty)sync(id)}
 function showSync(){if(cur&&pane==='pSc')rSc();if(!cur)renderList()}
 addEventListener('online',()=>{if(!me)connect();else{flushAll();pull()}});setInterval(()=>{if(me){flushAll();pull()}},60000);
 let why='';
-async function pull(){try{const j=await api('list',null,30000);j.recs.forEach(v=>{if(v&&typeof v.id==='string')REM[v.id]=v});ok();mergeRemote()}catch(e){if(e&&e.code==='code'){me=null;why='קוד הכניסה לא תקין.';setConn('off')}}}
+async function pull(){try{const j=await api('list',null,30000);j.recs.forEach(v=>{if(v&&typeof v.id==='string')REM[v.id]=v});
+    if(Array.isArray(j.mine)){MINE=j.mine;try{localStorage.setItem(MINE_KEY,JSON.stringify(MINE))}catch(e){}if(!cur)renderList()}ok();mergeRemote()}catch(e){if(e&&e.code==='code'){me=null;why='קוד הכניסה לא תקין.';setConn('off')}}}
 async function connect(){
   if(API.startsWith('__')){why='כתובת השרת לא הוגדרה.';setConn('off');return}
   if(!code()){why='יש להזין קוד כניסה.';setConn('off');return}
@@ -315,7 +337,7 @@ function calc(r){
     if(st==='נבדק'){H=ds.length?Math.max(1,...sevs,1):1;
       Q=ds.length?Math.max(1,...ds.filter(d=>d.s===H).map(d=>EXT.indexOf(d.e)+1),0)||1:1;
       if(ds.length&&!ds.some(d=>d.s===H))Q=1;
-      rt=EXT[Q-1]+H;K=H+EXA[EXT[Q-1]];const F=I.f0-(K-1)*I.f1;M=Math.max(1,K-F);N=Math.max(1,H-I.red)}
+      rt=EXT[Q-1]+H;K=H===5?5:H+EXA[EXT[Q-1]];const F=I.f0-(K-1)*I.f1;M=Math.max(1,K-F);N=Math.max(1,H-I.red)}
     return{n,name,imp,st,cnt:ds.length,H,rt,K,M,N,eif:I.eif}});
   const Ns=comps.map(c=>c.N).filter(v=>v!=null),c16=Ns.length?Math.max(...Ns):0;
   const c17=comps.slice(0,9).filter(c=>c.H>=3).length;
@@ -323,6 +345,7 @@ function calc(r){
   const Iv=num(f['ס-7']);
   const autoFlag=comps.slice(0,9).some(c=>c.H===5);
   const red=autoFlag||FLAGS.some((_,i)=>r.fl[i+2]==='כן');
+  const flD=r.fl.d||{};
   const P=red?'מיידי':Iv?MP[C][Iv-1]:'';
   const chk=comps.filter(c=>c.st==='נבדק');
   const sw=chk.reduce((a,c)=>a+c.eif,0),SCSav=sw?chk.reduce((a,c)=>a+c.eif*c.M,0)/sw:null;
@@ -343,10 +366,13 @@ function calc(r){
   const ck=[
     ['רכיבים שלא נבחר להם מצב',comps.filter(c=>!c.st).length,'pCo'],
     ['שורות פגם חסרות (קוד, חומרה או היקף)',r.df.filter(d=>!d.k||!d.s||!d.e).length,'pCo'],
+    ['שילוב חומרה/היקף לא מותר (A רק עם חומרה 1)',r.df.filter(d=>d.s&&d.e&&!extOk(d.s,d.e)).length,'pCo'],
     ['פגם 17.01 בלי תיאור',r.df.filter(d=>d.k==='17.01'&&!(d.t||'').trim()).length,'pCo'],
     ['פגם בחומרה 3 ומעלה בלי תמונה',r.df.filter(d=>d.s>=3&&!(d.ph||[]).length).length,'pCo'],
     ['רכיבים עם פגמים שלא סומנו "נבדק"',comps.filter(c=>c.cnt&&c.st!=='נבדק').length,'pCo'],
-    ['שדות חסרים לחישוב (ס-5, ס-6, ס-7)',['ס-5','ס-6','ס-7'].filter(k=>!f[k]).length,'pId']
+    ['שדות חסרים לחישוב (ס-5, ס-6, ס-7)',['ס-5','ס-6','ס-7'].filter(k=>!f[k]).length,'pId'],
+    ['4.21 "קיים" בלי הערך שעל השלט',f['4.21']==='קיים'?1:0,'pId'],
+    ['דגל אדום "מקרה אחר" בלי תיאור',r.fl[7]==='כן'&&!(flD[7]||'').trim()?1:0,'pFl']
   ];
   const full=ck.every(c=>!c[1]);
   return{comps,C,c16,c17,Iv,red,autoFlag,P,SCSav,SCScrit,PIav,PIcrit,Dcond,Dimp,prev,Dprev,kprev,nv,knv,Ku,kf,ka,Ks,S,nv12,ck,full};
@@ -362,13 +388,14 @@ function stateOf(id){const r=DB[id];if(!started(r))return'לא נסקר';return 
 function renderList(){
   const q=$('q').value.trim().toLowerCase();
   $('flt').innerHTML=FL.map(x=>`<button class="chip${x===flt?' on':''}" data-f="${x}">${x}</button>`).join('');
-  let rows=BR.filter(b=>!q||(b.n+' '+b.id+' '+b.d).toLowerCase().includes(q));
+  const mine=MINE?new Set(MINE):null,BRm=mine?BR.filter(b=>mine.has(b.id)):BR;
+  let rows=BRm.filter(b=>!q||(b.n+' '+b.id+' '+b.d).toLowerCase().includes(q));
   rows=rows.filter(b=>{if(flt==='הכל')return true;if(flt==='מיידי')return started(DB[b.id])&&calc(DB[b.id]).P==='מיידי';return stateOf(b.id)===flt});
   $('list').innerHTML=rows.map(b=>{const s=stateOf(b.id),c=started(DB[b.id])?calc(DB[b.id]):null;
     const r=DB[b.id],badge=c&&c.P?`<span class="st ${pcls(c.P)}">${c.P}${c.S!=null?' · S '+c.S:''}</span>`:`<span class="st ${s==='נשלח למשרד'?'ok':s==='בתהליך'?'go':''}">${s}</span>`;
     const sub=r&&r.closed?(r.dirty?' · ממתין לשליחה':' · נשלח למשרד ✓'):r&&r.dirty?' · טיוטה בטלפון':started(r)?' · טיוטה':'';
-    return `<button class="card" data-id="${esc(b.id)}"><b>${esc(b.n)}</b>${badge}<span class="id">${esc(b.id)}</span><span class="sm">${esc(b.k)} · ${esc(b.u||'—')}${sub}</span></button>`}).join('')||(BR.length?'<p class="sm">לא נמצאו מבנים</p>':'<p class="sm">רשימת המבנים תיטען אחרי חיבור למשרד עם קוד הכניסה (לחיצה על שורת החיבור למעלה). צריך קליטה רק בפעם הראשונה.</p>');
-  const all=BR.map(b=>stateOf(b.id));$('brN').textContent=BR.length?BR.length+' ':'';
+    return `<button class="card" data-id="${esc(b.id)}"><b>${esc(b.n)}</b>${badge}<span class="id">${esc(b.id)}</span><span class="sm">${esc(b.k)} · ${esc(b.u||'—')}${sub}</span></button>`}).join('')||(BR.length&&mine&&!BRm.length?'<p class="sm">עדיין לא הוקצו לך מבנים. יש לפנות למשרד.</p>':BR.length?'<p class="sm">לא נמצאו מבנים</p>':'<p class="sm">רשימת המבנים תיטען אחרי חיבור למשרד עם קוד הכניסה (לחיצה על שורת החיבור למעלה). צריך קליטה רק בפעם הראשונה.</p>');
+  const all=BRm.map(b=>stateOf(b.id));$('brN').textContent=BRm.length?BRm.length+' ':'';
   $('prog').innerHTML=`<div><b>${all.filter(s=>s==='נשלח למשרד').length}</b><span class="sm">נשלחו למשרד</span></div><div><b>${all.filter(s=>s==='בתהליך').length}</b><span class="sm">בתהליך</span></div><div><b>${all.filter(s=>s==='לא נסקר').length}</b><span class="sm">לא נסקרו</span></div>`;
 }
 
@@ -386,14 +413,21 @@ function head(){const r=DB[cur],c=calc(r);const tp=$('tp');tp.hidden=false;tp.cl
 function renderPane(){({pId:rId,pCo:rCo,pFl:rFl,pPh:rPh,pSc:rSc})[pane]();head()}
 
 function rId(){const r=DB[cur];
-  $('pId').innerHTML=`<p class="sm" style="margin-top:14px">השדות ממולאים במשרד לפני היציאה לשטח, ובשטח רק מאמתים ומתקנים. שדות בצהוב (4.21, 7.8, ס-1 עד ס-3) ממולאים בשטח.</p>`+
-  ID.map(([g,fs])=>`<div class="sec"><h3>${g}</h3>${fs.map(([k,lb,t,l,fld])=>{const v=r.f[k]??'';
-    let inp=t==='ro'?`<input value="${esc(v)}" readonly dir="ltr">`:t==='ta'?`<textarea data-k="${k}" rows="2">${esc(v)}</textarea>`:
+  $('pId').innerHTML=`<p class="sm" style="margin-top:14px">השדות ממולאים מהמצאי. שדות עם 🔒 נעולים: הערך מהמצאי סופי (שדה כזה פתוח למילוי רק כשאין לו ערך במצאי). שדות בצהוב (4.21, 7.8, ס-1 עד ס-3) ממולאים בשטח.</p>`+
+  ID.map(([g,fs])=>`<div class="sec"><h3>${g}</h3>${fs.map(([k,lb,t,l,fld])=>{const v=r.f[k]??'',lk=locked(cur,k);
+    let inp=t==='u'?(v?`<a class="lnk" href="${esc(v)}" target="_blank" rel="noopener">פתיחת התמונה מהמצאי</a>`:'<span class="sm">אין תמונה במצאי</span>'):
+      lk?(t==='ta'?`<textarea rows="2" readonly>${esc(v)}</textarea>`:`<input value="${esc(v)}" readonly>`):
+      t==='h'?hgtHtml(v):
+      t==='ro'?`<input value="${esc(v)}" readonly dir="ltr">`:t==='ta'?`<textarea data-k="${k}" rows="2">${esc(v)}</textarea>`:
       t==='l'?`<select data-k="${k}"><option value="">—</option>${v!==''&&!L[l].includes(String(v))?`<option selected>${esc(v)}</option>`:''}${L[l].map(o=>`<option ${String(v)===o?'selected':''}>${esc(o)}</option>`).join('')}</select>`:
       `<input data-k="${k}" value="${esc(v)}" ${t==='n'?'inputmode="decimal"':t==='d'?'type="date"':''}>`;
-    return `<label class="fl${fld?' fld':''}"><span class="lb"><i>${k}</i>${lb}</span>${inp}</label>`+(k==='1.11'?gpsHtml(r):'')}).join('')}</div>`).join('')+
+    return `<label class="fl${fld?' fld':''}${lk?' lk':''}"><span class="lb"><i>${k}</i>${lb}</span>${inp}</label>`+(k==='1.11'?gpsHtml(r):'')}).join('')}</div>`).join('')+
   `<div class="sec"><button class="btn pri" id="idOk" style="width:100%">${r.idOk?'תעודת הזהות אומתה ✓ – המשך לרכיבים':'אישור תעודת הזהות והמשך לרכיבים'}</button></div>`;
 }
+// 4.21: קודם קיים / לא קיים; אם קיים – בוחרים את הערך שעל השלט
+function hgtHtml(v){const ex=v!==''&&v!=='לא קיים';
+  return `<div class="seg" data-hgt="1">${['לא קיים','קיים'].map(o=>`<button type="button" data-hv="${o}" class="${(o==='קיים'?ex:v==='לא קיים')?'on':''}">${o}</button>`).join('')}</div>`+
+   (ex?`<select data-k="4.21" aria-label="הערך שעל השלט">${v==='קיים'?'<option value="קיים">בחירת הערך שעל השלט (מ׳)</option>':''}${L.hgt.map(o=>`<option ${String(v)===o?'selected':''}>${o}</option>`).join('')}</select>`:'')}
 function rCo(){const r=DB[cur],c=calc(r);
   $('pCo').innerHTML=`<p class="sm" style="margin-top:14px">לכל רכיב בוחרים מצב. רכיב שנבדק בלי פגם מקבל A1. רכיבים 1–9 (מסומנים בפס שחור) הם רכיבים חשובים.</p>`+
   c.comps.map(x=>compHtml(x,r)).join('');
@@ -409,8 +443,9 @@ function compHtml(x,r){
 }
 function defHtml(d,i,n){const miss=!d.k||!d.s||!d.e;
   return `<div class="def" data-i="${i}"><div class="row"><select data-df="k" aria-label="קוד פגם"><option value="">בחירת קוד פגם</option>${(DEF[n]||[]).map(([k,t])=>`<option value="${k}" ${d.k===k?'selected':''}>${k} ${esc(t)}</option>`).join('')}</select><button class="del" data-del="${i}">מחיקה</button></div>
-  <div class="lab">חומרה (S)</div><div class="seg sev">${[1,2,3,4,5].map(v=>`<button data-sev="${v}" data-v="${v}" class="${d.s===v?'on':''}">${v}</button>`).join('')}</div>
-  <div class="lab">היקף (Ex): A עד 5% · C ‏5%–50% · E מעל 50%</div><div class="seg">${EXT.map(v=>`<button data-ext="${v}" class="${d.e===v?'on':''}">${v}</button>`).join('')}</div>
+  <div class="lab">חומרה (S)${d.k?'':' – בוחרים קודם קוד פגם'}</div><div class="seg sev">${[1,2,3,4,5].map(v=>`<button data-sev="${v}" data-v="${v}" class="${d.s===v?'on':''}"${d.k?'':' disabled'}>${v}</button>`).join('')}</div>
+  <div class="lab">היקף (Ex)${!d.k||!d.s?' – בוחרים קודם חומרה':d.s===5?' – בחומרה 5 ההיקף לא משנה את הציון (5.0)':d.s>1?' – A לא אפשרי עם חומרה מעל 1':''}</div><div class="seg">${EXT.map(v=>`<button data-ext="${v}" class="${d.e===v?'on':''}" title="${EXL[v]}"${d.k&&d.s&&!(v==='A'&&d.s>1)?'':' disabled'}>${v}</button>`).join('')}</div>
+  <p class="sm">${EXT.map(v=>v+' '+EXL[v]).join(' · ')}</p>
   <div class="lab">הערות${d.k==='17.01'?' (חובה בקוד 17.01)':''}</div><textarea data-df="t" rows="2">${esc(d.t||'')}</textarea>
   <div class="ph">${(d.ph||[]).map(k=>phSrc(DB[cur],k)?`<img src="${phSrc(DB[cur],k)}" alt="">`:'').join('')}<label>+ צילום${d.s>=3?' (חובה)':''}<input type="file" accept="image/*" capture="environment" data-phd="${i}"></label></div>
   ${miss?'<p class="warn">חסר: '+[!d.k&&'קוד',!d.s&&'חומרה',!d.e&&'היקף'].filter(Boolean).join(', ')+'</p>':''}
@@ -418,15 +453,12 @@ function defHtml(d,i,n){const miss=!d.k||!d.s||!d.e;
   ${d.s>=3&&!(d.ph||[]).length?'<p class="warn">פגם בחומרה 3 ומעלה חייב תמונה</p>':''}</div>`;
 }
 function rFl(){const r=DB[cur],c=calc(r);
-  $('pFl').innerHTML=(c.red?'<div class="alert">יש דגל אדום: דרגת העדיפות "מיידי". לדווח ליפה נוף בכתב תוך 12 שעות.</div>':'')+
+  $('pFl').innerHTML=(c.red?`<div class="alert">יש דגל אדום: דרגת העדיפות "מיידי". כשהגשר נשלח למשרד נשלחת התראה במייל ל-${ALERT_TO}.</div>`:'')+
   `<div class="sec"><h3>מקרים של סכנה מיידית</h3>
    <div class="flag"><span>1. חומרה 5 ברכיב חשוב (1–9)<br><span class="sm">מחושב אוטומטית מהרכיבים</span></span><b>${c.autoFlag?'כן':'לא'}</b></div>
    ${FLAGS.map((t,i)=>`<div class="flag"><span>${i+2}. ${t}</span><div class="seg" data-fl="${i+2}">${['כן','לא'].map(v=>`<button data-v="${v}" class="${r.fl[i+2]===v?'on':''}">${v}</button>`).join('')}</div></div>
-     ${r.fl[i+2]==='כן'?`<label class="fl"><span class="lb">מיקום ותיאור</span><input data-fd="${i+2}" value="${esc((r.fl.d||{})[i+2]||'')}"></label>`:''}`).join('')}</div>
-  <div class="sec"><h3>דיווח ליפה נוף</h3>
-   <label class="fl"><span class="lb"><i>7.4.1</i>תאריך ושעת הדיווח</span><input type="datetime-local" data-rp="t" value="${esc(r.rp.t||'')}"></label>
-   <label class="fl"><span class="lb"><i>7.4.2</i>דווח אל (שם ותפקיד)</span><input data-rp="to" value="${esc(r.rp.to||'')}"></label>
-   <label class="fl"><span class="lb"><i>7.4.3</i>אופן הדיווח</span><input data-rp="how" value="${esc(r.rp.how||'')}"></label></div>`;
+     ${r.fl[i+2]==='כן'?`<label class="fl"><span class="lb">מיקום ותיאור${i+2===7?' (חובה)':''}</span><input data-fd="${i+2}" value="${esc((r.fl.d||{})[i+2]||'')}"></label>`:''}`).join('')}</div>
+  <div class="sec"><h3>התראה למשרד</h3><p class="sm">אין צורך לדווח ידנית. כשגשר עם דגל אדום נשלח למשרד, נשלח אוטומטית מייל ל-${ALERT_TO} עם פרטי המבנה, הדגלים והתמונות.${r.rp&&r.rp.t?'<br>התראה נשלחה: '+esc(String(r.rp.t).replace('T',' ')):''}</p></div>`;
 }
 function rPh(){const r=DB[cur],uc=/מעבר תחתי|מובל/.test(r.f['2.1']||'');
   $('pPh').innerHTML=`<p class="sm" style="margin-top:14px">מצלמים לפי הסדר. P1 היא התמונה המובילה. ${uc?'במעבר תחתי או מובל: עד 6 תמונות.':'בגשר: עד 10 תמונות.'}</p><div class="sec">`+
@@ -477,8 +509,9 @@ $('q').addEventListener('input',renderList);
 $('flt').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){flt=b.dataset.f;renderList()}});
 $('list').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openBr(c.dataset.id)});
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(b.dataset.p)});
-$('pId').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;set(r=>{r.f[k]=e.target.value});if(k==='1.2')$('tt').textContent=e.target.value||cur});
+$('pId').addEventListener('input',e=>{const k=e.target.dataset.k;if(!k||locked(cur,k))return;set(r=>{r.f[k]=e.target.value});if(k==='1.2')$('tt').textContent=e.target.value||cur});
 $('pId').addEventListener('click',e=>{if(e.target.id==='idOk'){set(r=>{r.idOk=true});go('pCo')}
+  const hv=e.target.dataset&&e.target.dataset.hv;if(hv){set(r=>{if(hv==='לא קיים')r.f['4.21']='לא קיים';else if(!r.f['4.21']||r.f['4.21']==='לא קיים')r.f['4.21']='קיים'});rId();return}
   if(e.target.id==='gpsBtn'){const m=$('gpsMsg'),alt=()=>{$('gpsAlt').hidden=false;m.textContent='הטלפון לא מסר מיקום לדף הזה. אפשר להדביק את המיקום מגוגל מפות:'};
     m.textContent='מאתר מיקום…';
     try{if(!navigator.geolocation)return alt();navigator.geolocation.getCurrentPosition(p=>applyLL(p.coords.latitude,p.coords.longitude,p.coords.accuracy),alt,{enableHighAccuracy:true,timeout:10000,maximumAge:0})}catch(x){alt()}}});
@@ -492,10 +525,10 @@ $('pCo').addEventListener('click',e=>{const t=e.target,co=t.closest('.comp');if(
   if(t.dataset.add){set(r=>{r.df.push({c:n,k:'',s:null,e:'',t:'',ph:[]})});reComp(n);return}
   const dv=t.closest('.def');if(!dv)return;const i=+dv.dataset.i;
   if(t.dataset.del!=null){if(t.dataset.arm){set(r=>{(r.df[i].ph||[]).forEach(delPh);r.df.splice(i,1)});reComp(n)}else{t.dataset.arm=1;t.textContent='לאשר?';setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='מחיקה'}},3000)}return}
-  if(t.dataset.sev){set(r=>{r.df[i].s=+t.dataset.sev});reComp(n);return}
+  if(t.dataset.sev){set(r=>{const d=r.df[i];d.s=+t.dataset.sev;if(d.e&&!extOk(d.s,d.e))d.e=''});reComp(n);return}
   if(t.dataset.ext){set(r=>{r.df[i].e=t.dataset.ext});reComp(n);return}});
 $('pCo').addEventListener('change',e=>{const t=e.target,dv=t.closest('.def');if(!dv)return;const i=+dv.dataset.i,n=DB[cur].df[i].c;
-  if(t.dataset.df==='k'){set(r=>{r.df[i].k=t.value});reComp(n)}
+  if(t.dataset.df==='k'){set(r=>{const d=r.df[i];d.k=t.value;if(!d.k){d.s=null;d.e=''}});reComp(n)}
   if(t.dataset.phd!=null&&t.files[0]){const f=t.files[0];shrink(f,d=>{const k=cur+'|d|'+Date.now();putPh(k,d);set(r=>{(r.df[i].ph=r.df[i].ph||[]).push(k)});reComp(n)})}});
 $('pCo').addEventListener('input',e=>{const t=e.target;if(t.dataset.df!=='t')return;const i=+t.closest('.def').dataset.i;set(r=>{r.df[i].t=t.value})});
 $('pCo').addEventListener('focusout',e=>{const t=e.target;if(t.dataset.df==='t'){const n=DB[cur].df[+t.closest('.def').dataset.i]?.c;if(n&&DB[cur].df[+t.closest('.def').dataset.i].k==='17.01')reComp(n)}});
