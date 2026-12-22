@@ -91,7 +91,7 @@ h2{font-size:20px;margin:22px 0 8px}
   </div>
   <p class="sm" id="cpMsg" aria-live="polite"></p>
   <p class="sm">הרשימה: <span id="brN"></span>מבנים מגיליון "מצאי גשרים" שבטופס האקסל (מתעדכנת מהמשרד). כל שינוי נשמר בטלפון ונשלח למשרד כשיש חיבור. גשר שנסגר נשמר במשרד כקובץ אקסל נפרד בתיקייה "סקירות".</p>
-  <p class="sm" id="ver">גרסה 0.8.0</p>
+  <p class="sm" id="ver">גרסה 0.8.1</p>
 </section>
 
 <!-- BRIDGE -->
@@ -366,6 +366,7 @@ function showSync(){if(cur&&pane==='pSc')rSc();if(!cur)renderList()}
 addEventListener('online',()=>{if(!me)connect();else{flushAll();pull()}});setInterval(()=>{if(me){flushAll();pull()}},60000);
 let why='';
 async function pull(){try{const j=await api('list',null,30000);j.recs.forEach(v=>{if(v&&typeof v.id==='string')REM[v.id]=v});
+    if(j.resets&&typeof j.resets==='object'){let ch=false;for(const id in j.resets){const ts=+j.resets[id]||0,r=DB[id];if(r&&(r.t||0)<=ts&&!(REM[id]&&(REM[id].savedAt||0)>ts)){delete DB[id];ch=true;if(cur===id)closeBr()}if(REM[id]&&(REM[id].savedAt||0)<=ts)delete REM[id]}if(ch){save();if(!cur)renderList()}}
     if(Array.isArray(j.mine)){MINE=j.mine;LOCKS=j.locks||{};saveLocks();if(!cur)renderList();else lockBar()}ok();mergeRemote()}catch(e){if(e&&e.code==='code'){me=null;why='קוד הכניסה לא תקין.';setConn('off')}}}
 async function claim(id){const m=$('lkMsg');if(!me){if(m)m.textContent='אין חיבור למשרד. כדי לתפוס גשר צריך קליטה.';return false}
   if(m)m.textContent='בודק מול המשרד…';
@@ -573,6 +574,7 @@ function rSc(){const r=DB[cur],c=calc(r);
    <tr><td><b>S</b></td><td class="n">${c.S??'—'}</td></tr></table>
    ${c.nv12?'<p class="warn">נדרשת בדיקה חוזרת: רכיב 1 או 2 לא נראה.</p>':''}</div>
   <div class="sec"><h3>דירוג הרכיבים</h3><div class="grid15">${c.comps.map(x=>`<div><b>${esc(x.rt==='לא רלוונטי'?'ל"ר':x.rt==='לא נראה'?'ל"נ':x.rt||'—')}</b>${x.n}</div>`).join('')}</div></div>
+  ${ADMIN?`<div class="sec"><h3>משרד</h3><button class="btn gh okro" id="rstBtn" type="button" style="width:100%">ניקוי נתוני הסקירה (משרד)</button><p class="sm">הגשר חוזר להיות "לא נסקר". שום דבר לא נמחק: הסקירה, התמונות והאקסל עוברים לתיקייה "ארכיון סקירות" ב-Drive.</p><p class="sm" id="rstMsg" aria-live="polite"></p></div>`:''}
   <div class="sec"><button class="btn gh okro" id="cpOne" style="width:100%">העתקת שורת הסיכום של הגשר</button><p class="sm" id="cpOneMsg" aria-live="polite"></p></div>`;
   if(r.closed&&r.closed.by){const id=cur;nameOf(r.closed.by).then(n=>{const el=$('sentBy');if(n&&el&&cur===id)el.textContent=n+' · '+new Date(r.closed.at).toLocaleString('he-IL')})}
 }
@@ -659,7 +661,10 @@ $('pFl').addEventListener('change',e=>{const t=e.target;if(!t.dataset.flp||!t.fi
   shrink(t.files[0],d=>{const k=cur+'|f|'+i+'|'+Date.now();putPh(k,d);set(r=>{r.fl.ph=r.fl.ph||{};(r.fl.ph[i]=r.fl.ph[i]||[]).push(k)});rFl()})});
 $('pFl').addEventListener('input',e=>{const t=e.target;if(t.dataset.fd)set(r=>{(r.fl.d=r.fl.d||{})[t.dataset.fd]=t.value});if(t.dataset.rp)set(r=>{r.rp[t.dataset.rp]=t.value})});
 $('pPh').addEventListener('change',e=>{const t=e.target;if(!t.dataset.gp||!t.files[0])return;const g=t.dataset.gp;shrink(t.files[0],d=>{const k=cur+'|g|'+g;putPh(k,d);set(r=>{r.gp[g]=k});rPh()})});
-$('pSc').addEventListener('click',e=>{const t=e.target;if(t.dataset.go)go(t.dataset.go);if(t.id==='cpOne')copy([sumRow(cur)],'cpOneMsg',true);
+$('pSc').addEventListener('click',async e=>{const t=e.target;
+  if(t.id==='rstBtn'){const id=cur,m=$('rstMsg');if(!t.dataset.arm){t.dataset.arm=1;t.textContent='לנקות את כל נתוני הסקירה של הגשר? לחיצה נוספת לאישור';setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='ניקוי נתוני הסקירה (משרד)'}},6000);return}
+    t.disabled=true;if(m)m.textContent='מנקה…';try{await api('reset',{id},90000);delete DB[id];delete REM[id];delete LOCKS[id];MINE=MINE.filter(x=>x!==id);saveLocks();save();closeBr()}
+    catch(x){t.disabled=false;if(m)m.textContent=x&&x.code==='not allowed'?'אין הרשאה לנקות סקירות.':'הניקוי נכשל. נסו שוב כשיש קליטה.'}return}if(t.dataset.go)go(t.dataset.go);if(t.id==='cpOne')copy([sumRow(cur)],'cpOneMsg',true);
   if(t.id==='close'){const c=calc(DB[cur]);if(!c.full&&!t.dataset.arm){t.dataset.arm=1;t.textContent='חסרים נתונים – ללחוץ שוב כדי לשלוח בכל זאת';setTimeout(()=>{if(t.isConnected){delete t.dataset.arm;t.textContent='סגירת הגשר ושליחה למשרד (חסרים נתונים)'}},4000);return}
     set(r=>{r.closed={at:Date.now(),by:me}});clearTimeout(syncT[cur]);rSc();sync(cur);scrollTo(0,0)}
   if(t.id==='reopen'){t.disabled=true;claim(cur).then(okc=>{if(!okc){t.disabled=false;const m=$('lkMsg');t.textContent=m&&m.textContent?m.textContent:'צריך קליטה כדי לפתוח מחדש';return}
