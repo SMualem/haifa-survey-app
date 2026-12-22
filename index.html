@@ -43,7 +43,7 @@ h2{font-size:20px;margin:22px 0 8px}
 </style>
 <div class="top"><div class="in">
   <button class="back" id="back" aria-label="חזרה לרשימה">→</button>
-  <div class="t"><b id="tt">סקירה מוקדמת של גשרים – חיפה</b><span class="sm" id="ts">SM-MA-HA-26-013 · טופס מהדורה 2.0</span></div>
+  <div class="t"><b id="tt">סקירה מוקדמת של גשרים – חיפה</b><span class="sm" id="ts">SM-MA-HA-26-013 · טופס מהדורה 2.1</span></div>
   <span class="pill" id="tp" hidden></span>
 </div><div class="conn" id="conn">מתחבר למשרד…</div></div>
 <style>
@@ -91,7 +91,7 @@ h2{font-size:20px;margin:22px 0 8px}
   </div>
   <p class="sm" id="cpMsg" aria-live="polite"></p>
   <p class="sm">הרשימה: <span id="brN"></span>מבנים מגיליון "מצאי גשרים" שבטופס האקסל (מתעדכנת מהמשרד). כל שינוי נשמר בטלפון ונשלח למשרד כשיש חיבור. גשר שנסגר נשמר במשרד כקובץ אקסל נפרד בתיקייה "סקירות".</p>
-  <p class="sm" id="ver">גרסה 0.8.2</p>
+  <p class="sm" id="ver">גרסה 0.9.0</p>
 </section>
 
 <!-- BRIDGE -->
@@ -250,7 +250,7 @@ const extOk=(s,e)=>!!e&&EXT.includes(e)&&!(e==='A'&&s>1);
 const MP=[null,['שגרתי','שגרתי','שגרתי'],['שגרתי','שגרתי','שגרתי'],['טווח קצר','טווח קצר','שגרתי'],['מיידי','טווח קצר','טווח קצר'],['מיידי','מיידי','מיידי']];
 const SDIV=1.2*1.1*1.5*1.1; // מכפלת המקדמים המקסימליים (K_u 1.32 × K_s 1.65) – S בסולם 0–100
 const FLAGS=['עיוות, שקיעה או הטיה שנראים בעין במבנה העליון או בנציבים','מיסעה שזזה מהסמך או לא יושבת עליו','חתירה שחושפת יסוד','בטון או חלקים שעלולים ליפול על כביש, מדרכה או מסילה פעילים','סכנה בטיחותית','מקרה אחר שלא ברשימה (חובה לתאר)'];
-const ALERT_TO='roee@smeng.co.il';
+const ALERT_TO='roee@smeng.co.il ול-EDENAB@SMENG.CO.IL';
 const GP=[['P1','מבט כללי 1 – המבנה כולו מצד אחד, עם הסביבה (התמונה המובילה)',1,1],['P2','מבט כללי 2 – המבנה כולו מהצד השני',1,1],['P3','חזית 1',1,1],['P4','חזית 2',1,1],['P5','המשך חזית – בגשר ארוך',1,0],['P6','נציב קצה טיפוסי, מרחוק',1,0],['P7','נציב ביניים טיפוסי, אם קיים',1,0],['P8','מבט על המיסעה לאורך הגשר',1,0],['P9','מעקה טיפוסי',1,1],['P10','פנים המבנה – תמונה פנימית של התא',0,1]];
 
 const $=s=>document.getElementById(s);
@@ -411,7 +411,7 @@ function calc(r){
   const autoFlag=comps.slice(0,9).some(c=>c.H===5);
   const red=autoFlag||FLAGS.some((_,i)=>r.fl[i+2]==='כן');
   const flD=r.fl.d||{};
-  const P=red?'מיידי':Iv?MP[C][Iv-1]:'';
+  const P=Iv?MP[C][Iv-1]:''; // מהדורה 2.1: דגל אדום הוא נדבך נפרד ואינו משנה את P
   const chk=comps.filter(c=>c.st==='נבדק');
   const sw=chk.reduce((a,c)=>a+c.eif,0),SCSav=sw?chk.reduce((a,c)=>a+c.eif*c.M,0)/sw:null;
   const nv12=comps[0].st==='לא נראה'||comps[1].st==='לא נראה';
@@ -449,16 +449,16 @@ const fx=(v,d=1)=>v==null?'—':(+v).toFixed(d);
 
 // ===== list =====
 let flt='הכל';
-const FL=['הכל','לא נסקר','בתהליך','נשלח למשרד','מיידי'];
+const FL=['הכל','לא נסקר','בתהליך','נשלח למשרד','מיידי','דגל אדום'];
 function stateOf(id){const r=DB[id];if(!started(r))return'לא נסקר';return r.closed?'נשלח למשרד':'בתהליך'}
 function renderList(){
   const q=$('q').value.trim().toLowerCase();
   $('flt').innerHTML=FL.map(x=>`<button class="chip${x===flt?' on':''}" data-f="${x}">${x}</button>`).join('');
   const BRm=BR;
   let rows=BRm.filter(b=>!q||(b.n+' '+b.id+' '+b.d).toLowerCase().includes(q));
-  rows=rows.filter(b=>{if(flt==='הכל')return true;if(flt==='מיידי')return started(DB[b.id])&&calc(DB[b.id]).P==='מיידי';return stateOf(b.id)===flt});
+  rows=rows.filter(b=>{if(flt==='הכל')return true;if(flt==='מיידי')return started(DB[b.id])&&calc(DB[b.id]).P==='מיידי';if(flt==='דגל אדום')return started(DB[b.id])&&calc(DB[b.id]).red;return stateOf(b.id)===flt});
   $('list').innerHTML=rows.map(b=>{const s=stateOf(b.id),c=started(DB[b.id])?calc(DB[b.id]):null;
-    const r=DB[b.id],badge=c&&c.P?`<span class="st ${pcls(c.P)}">${c.P}${c.S!=null?' · S '+c.S:''}</span>`:`<span class="st ${s==='נשלח למשרד'?'ok':s==='בתהליך'?'go':''}">${s}</span>`;
+    const r=DB[b.id],badge=c&&c.P?`<span class="st ${pcls(c.P)}">${c.P}${c.S!=null?' · S '+c.S:''}${c.red?' · 🚩':''}</span>`:`<span class="st ${s==='נשלח למשרד'?'ok':s==='בתהליך'?'go':''}">${s}</span>`;
     const sub=(r&&r.closed?(r.dirty?' · ממתין לשליחה':' · נשלח למשרד ✓'):r&&r.dirty?' · טיוטה בטלפון':started(r)?' · טיוטה':'')+(held(b.id)?' · 🔓 אצלי':LOCKS[b.id]?' · 🔒 בעבודה אצל '+esc(LOCKS[b.id]):'');
     return `<button class="card" data-id="${esc(b.id)}"><b>${esc(b.n)}</b>${badge}<span class="id">${esc(b.id)}</span><span class="sm">${esc(b.k)} · ${esc(b.u||'—')}${sub}</span></button>`}).join('')||(BR.length?'<p class="sm">לא נמצאו מבנים</p>':'<p class="sm">רשימת המבנים תיטען אחרי חיבור למשרד עם קוד הכניסה (לחיצה על שורת החיבור למעלה). צריך קליטה רק בפעם הראשונה.</p>');
   const all=BRm.map(b=>stateOf(b.id));$('brN').textContent=BRm.length?BRm.length+' ':'';
@@ -470,10 +470,10 @@ let cur=null,pane='pId';
 function openBr(id){cur=id;rec(id);save();$('vList').hidden=true;$('vBr').hidden=false;$('tabs').hidden=false;$('back').style.display='block';
   $('tt').textContent=DB[id].f['1.2']||id;$('ts').textContent=id;go('pId')}
 function closeBr(){cur=null;$('vBr').hidden=true;$('tabs').hidden=true;$('vList').hidden=false;$('back').style.display='none';$('tp').hidden=true;
-  $('tt').textContent='סקירה מוקדמת של גשרים – חיפה';$('ts').textContent='SM-MA-HA-26-013 · טופס מהדורה 2.0';renderList();scrollTo(0,0)}
+  $('tt').textContent='סקירה מוקדמת של גשרים – חיפה';$('ts').textContent='SM-MA-HA-26-013 · טופס מהדורה 2.1';renderList();scrollTo(0,0)}
 function go(p){pane=p;document.querySelectorAll('.pane').forEach(e=>e.classList.toggle('on',e.id===p));
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));renderPane();scrollTo(0,0)}
-function head(){const r=DB[cur],c=calc(r);const tp=$('tp');tp.hidden=false;tp.className='pill '+pcls(c.P);tp.textContent=c.P?(c.P+(c.S!=null?' · '+c.S:'')):'טרם חושב';
+function head(){const r=DB[cur],c=calc(r);const tp=$('tp');tp.hidden=false;tp.className='pill '+pcls(c.P);tp.textContent=c.P?(c.P+(c.S!=null?' · '+c.S:'')+(c.red?' · 🚩':'')):(c.red?'🚩 דגל אדום':'טרם חושב');
   const dots={pId:!r.idOk,pCo:c.ck.slice(0,5).some(x=>x[1]),pFl:c.ck.slice(-2).some(x=>x[1]),pPh:false,pSc:false};
   document.querySelectorAll('#tabs button').forEach(b=>{b.querySelector('.dt')?.remove();if(dots[b.dataset.p])b.insertAdjacentHTML('beforeend','<span class="dt"></span>')})}
 function renderPane(){lockBar();({pId:rId,pCo:rCo,pFl:rFl,pPh:rPh,pSc:rSc})[pane]();head()}
@@ -538,7 +538,7 @@ function defHtml(d,i,n){const miss=!d.k||!d.s||!d.e;
   ${d.s>=3&&!(d.ph||[]).length?'<p class="warn">פגם בחומרה 3 ומעלה חייב תמונה</p>':''}</div>`;
 }
 function rFl(){const r=DB[cur],c=calc(r);
-  $('pFl').innerHTML=(c.red?`<div class="alert">יש דגל אדום: דרגת העדיפות "מיידי". כשהגשר נשלח למשרד נשלחת התראה במייל ל-${ALERT_TO}.</div>`:'')+
+  $('pFl').innerHTML=(c.red?`<div class="alert">יש דגל אדום. הדגל הוא נדבך נפרד: הוא מוצג לצד דרגת העדיפות ואינו משנה אותה. ממצא מבני צריך להירשם גם כפגם ברכיב, בחומרה המתאימה. כשהגשר נשלח למשרד נשלחת התראה במייל ל-${ALERT_TO}.</div>`:'')+
   `<div class="sec"><h3>מקרים של סכנה מיידית</h3>
    <div class="flag"><span>1. חומרה 5 ברכיב חשוב (1–9)<br><span class="sm">מחושב אוטומטית מהרכיבים</span></span><b>${c.autoFlag?'כן':'לא'}</b></div>
    ${FLAGS.map((t,i)=>`<div class="flag"><span>${i+2}. ${t}</span><div class="seg" data-fl="${i+2}">${['כן','לא'].map(v=>`<button data-v="${v}" class="${r.fl[i+2]===v?'on':''}">${v}</button>`).join('')}</div></div>
@@ -557,7 +557,7 @@ function sendHtml(r,c){
   return `<div class="sec"><button class="btn pri" id="close" style="width:100%">${c.full?'סגירת הגשר ושליחה למשרד':'סגירת הגשר ושליחה למשרד (חסרים נתונים)'}</button>
     <p class="sm">${conn==='on'?'יש חיבור: הגשר יגיע למשרד מיד.':'אין חיבור כרגע: הגשר יישמר בטלפון ויישלח אוטומטית כשיהיה חיבור.'}</p></div>`}
 function rSc(){const r=DB[cur],c=calc(r);
-  $('pSc').innerHTML=sendHtml(r,c)+`<div class="big"><div class="${pcls(c.P)}"><span class="sm" style="color:inherit">דרגת עדיפות P</span><b>${c.P||'—'}</b></div><div><span class="sm">ציון דחיפות S</span><b>${c.S??'—'}</b></div></div>
+  $('pSc').innerHTML=sendHtml(r,c)+`<div class="big"><div class="${pcls(c.P)}"><span class="sm" style="color:inherit">דרגת עדיפות P</span><b>${c.P||'—'}${c.red?' + 🚩':''}</b></div><div><span class="sm">ציון דחיפות S</span><b>${c.S??'—'}</b></div></div>
   <div class="sec"><h3>בקרת שלמות <span class="${c.full?'good':'bad'}" style="font-size:15px">${c.full?'שלם':'חסרים נתונים'}</span></h3><ul class="chk">${c.ck.map(([t,v,p])=>`<li><span>${t}</span>${v?`<button class="del bad okro" data-go="${p}">${v} – לתיקון</button>`:'<span class="good">0</span>'}</li>`).join('')}</ul></div>
   <div class="sec"><h3>שלב 1 – דרגת עדיפות</h3><table>
    <tr><td>החומרה הגבוהה אחרי הפחתה לפי חשיבות</td><td class="n">${c.c16||'—'}</td></tr>
