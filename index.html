@@ -43,7 +43,7 @@ h2{font-size:20px;margin:22px 0 8px}
 </style>
 <div class="top"><div class="in">
   <button class="back" id="back" aria-label="חזרה לרשימה">→</button>
-  <div class="t"><b id="tt">סקירה מוקדמת של גשרים – חיפה</b><span class="sm" id="ts">SM-MA-HA-26-013 · טופס מהדורה 1.0</span></div>
+  <div class="t"><b id="tt">סקירה מוקדמת של גשרים – חיפה</b><span class="sm" id="ts">SM-MA-HA-26-013 · טופס מהדורה 2.0</span></div>
   <span class="pill" id="tp" hidden></span>
 </div><div class="conn" id="conn">מתחבר למשרד…</div></div>
 <style>
@@ -91,7 +91,7 @@ h2{font-size:20px;margin:22px 0 8px}
   </div>
   <p class="sm" id="cpMsg" aria-live="polite"></p>
   <p class="sm">הרשימה: <span id="brN"></span>מבנים מגיליון "מצאי גשרים" שבטופס האקסל (מתעדכנת מהמשרד). כל שינוי נשמר בטלפון ונשלח למשרד כשיש חיבור. גשר שנסגר נשמר במשרד כקובץ אקסל נפרד בתיקייה "סקירות".</p>
-  <p class="sm" id="ver">גרסה 0.8.1</p>
+  <p class="sm" id="ver">גרסה 0.8.2</p>
 </section>
 
 <!-- BRIDGE -->
@@ -470,7 +470,7 @@ let cur=null,pane='pId';
 function openBr(id){cur=id;rec(id);save();$('vList').hidden=true;$('vBr').hidden=false;$('tabs').hidden=false;$('back').style.display='block';
   $('tt').textContent=DB[id].f['1.2']||id;$('ts').textContent=id;go('pId')}
 function closeBr(){cur=null;$('vBr').hidden=true;$('tabs').hidden=true;$('vList').hidden=false;$('back').style.display='none';$('tp').hidden=true;
-  $('tt').textContent='סקירה מוקדמת של גשרים – חיפה';$('ts').textContent='SM-MA-HA-26-013 · טופס מהדורה 1.0';renderList();scrollTo(0,0)}
+  $('tt').textContent='סקירה מוקדמת של גשרים – חיפה';$('ts').textContent='SM-MA-HA-26-013 · טופס מהדורה 2.0';renderList();scrollTo(0,0)}
 function go(p){pane=p;document.querySelectorAll('.pane').forEach(e=>e.classList.toggle('on',e.id===p));
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));renderPane();scrollTo(0,0)}
 function head(){const r=DB[cur],c=calc(r);const tp=$('tp');tp.hidden=false;tp.className='pill '+pcls(c.P);tp.textContent=c.P?(c.P+(c.S!=null?' · '+c.S:'')):'טרם חושב';
