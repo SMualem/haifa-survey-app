@@ -44,7 +44,7 @@ h2{font-size:20px;margin:22px 0 8px}
 <div class="top"><div class="in">
   <button class="back" id="back" aria-label="חזרה לרשימה">→</button>
   <div class="t"><b id="tt">סקירה מוקדמת של גשרים – חיפה</b><span class="sm" id="ts">SM-MA-HA-26-013 · טופס מהדורה 2.1</span></div>
-  <span class="pill" id="tp" hidden></span>
+  <span class="bdg"><span class="rfl" id="tpf" hidden title="דגל אדום">🚩</span><span class="pill" id="tp" hidden></span></span>
 </div><div class="conn" id="conn">מתחבר למשרד…</div></div>
 <style>
 .conn{cursor:pointer;max-width:720px;margin:0 auto;padding:0 max(4vw,12px) 6px;font-size:12px;opacity:.85;display:flex;align-items:center;gap:6px}
@@ -77,11 +77,26 @@ h2{font-size:20px;margin:22px 0 8px}
 .btn.pri{background:var(--brick);border-color:var(--brick);color:#fff}
 .btn.gh{border-color:var(--line);font-weight:500}
 .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.bdg{display:flex;align-items:center;gap:6px}.rfl{font-size:18px;line-height:1}
+.gnote textarea{width:100%;min-height:84px}
+#mapV{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column}
+#mapV[hidden]{display:none}
+#mapBar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line)}
+#mapBar b{flex:1}
+#mapLeg{display:flex;flex-wrap:wrap;gap:6px 14px;padding:8px 12px;font-size:13px;border-bottom:1px solid var(--line)}
+#mapLeg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:5px;vertical-align:-1px;border:1px solid #0005}
+#mapBox{flex:1}
+.pin{width:22px;height:30px}
+.leaflet-popup-content{direction:rtl;text-align:right;font-family:inherit;font-size:14px}
+.leaflet-popup-content button{margin-top:8px;min-height:40px;width:100%}
 .mapbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-bottom:12px;text-decoration:none;color:inherit}
 </style>
+<div id="mapV" hidden><div id="mapBar"><b>מפת הגשרים</b><span class="sm" id="mapN"></span><button class="btn gh" id="mapClose" type="button">סגירה ✕</button></div>
+<div id="mapLeg"><span><i style="background:#9e9e9e"></i>לא נשלח למשרד</span><span>נשלח – חשיבות:</span><span><i style="background:#d93025"></i>1 גבוהה</span><span><i style="background:#f2c200"></i>2 בינונית</span><span><i style="background:#1e8e3e"></i>3 נמוכה</span><span>🚩 דגל אדום</span></div>
+<div id="mapBox"></div></div>
 <section id="vList">
   <div class="prog" id="prog"></div>
-  <a class="btn mapbtn" href="https://www.google.com/maps/d/viewer?mid=1blH-edij_ef6I9C21V3EVTvrJ8K9cJc" target="_blank" rel="noopener">🗺️ מפת הגשרים</a>
+  <button class="btn mapbtn" id="mapOpen" type="button">🗺️ מפת הגשרים</button>
   <input class="search" id="q" type="search" placeholder="חיפוש: שם, מספר מבנה, רחוב">
   <div class="chips" id="flt"></div>
   <div id="list"></div>
@@ -91,7 +106,7 @@ h2{font-size:20px;margin:22px 0 8px}
   </div>
   <p class="sm" id="cpMsg" aria-live="polite"></p>
   <p class="sm">הרשימה: <span id="brN"></span>מבנים מגיליון "מצאי גשרים" שבטופס האקסל (מתעדכנת מהמשרד). כל שינוי נשמר בטלפון ונשלח למשרד כשיש חיבור. גשר שנסגר נשמר במשרד כקובץ אקסל נפרד בתיקייה "סקירות".</p>
-  <p class="sm" id="ver">גרסה 0.9.1</p>
+  <p class="sm" id="ver">גרסה 0.9.2</p>
 </section>
 
 <!-- BRIDGE -->
@@ -460,9 +475,9 @@ function renderList(){
   let rows=BRm.filter(b=>!q||(b.n+' '+b.id+' '+b.d).toLowerCase().includes(q));
   rows=rows.filter(b=>{if(flt==='הכל')return true;if(flt==='מיידי')return started(DB[b.id])&&calc(DB[b.id]).P==='מיידי';if(flt==='דגל אדום')return started(DB[b.id])&&calc(DB[b.id]).red;return stateOf(b.id)===flt});
   $('list').innerHTML=rows.map(b=>{const s=stateOf(b.id),c=started(DB[b.id])?calc(DB[b.id]):null;
-    const r=DB[b.id],badge=c&&c.P?`<span class="st ${pcls(c.P)}">${c.P}${c.S!=null?' · S '+c.S:''}${c.red?' · 🚩':''}</span>`:`<span class="st ${s==='נשלח למשרד'?'ok':s==='בתהליך'?'go':''}">${s}</span>`;
+    const r=DB[b.id],badge=c&&c.P?`<span class="st ${pcls(c.P)}">${c.P}${c.S!=null?' · S '+c.S:''}</span>`:`<span class="st ${s==='נשלח למשרד'?'ok':s==='בתהליך'?'go':''}">${s}</span>`;
     const sub=(r&&r.closed?(r.dirty?' · ממתין לשליחה':' · נשלח למשרד ✓'):r&&r.dirty?' · טיוטה בטלפון':started(r)?' · טיוטה':'')+(held(b.id)?' · 🔓 אצלי':LOCKS[b.id]?' · 🔒 בעבודה אצל '+esc(LOCKS[b.id]):'');
-    return `<button class="card" data-id="${esc(b.id)}"><b>${esc(b.n)}</b>${badge}<span class="id">${esc(b.id)}</span><span class="sm">${esc(b.k)} · ${esc(b.u||'—')}${sub}</span></button>`}).join('')||(BR.length?'<p class="sm">לא נמצאו מבנים</p>':'<p class="sm">רשימת המבנים תיטען אחרי חיבור למשרד עם קוד הכניסה (לחיצה על שורת החיבור למעלה). צריך קליטה רק בפעם הראשונה.</p>');
+    return `<button class="card" data-id="${esc(b.id)}"><b>${esc(b.n)}</b><span class="bdg">${c&&c.red?'<span class="rfl" title="דגל אדום">🚩</span>':''}${badge}</span><span class="id">${esc(b.id)}</span><span class="sm">${esc(b.k)} · ${esc(b.u||'—')}${sub}</span></button>`}).join('')||(BR.length?'<p class="sm">לא נמצאו מבנים</p>':'<p class="sm">רשימת המבנים תיטען אחרי חיבור למשרד עם קוד הכניסה (לחיצה על שורת החיבור למעלה). צריך קליטה רק בפעם הראשונה.</p>');
   const all=BRm.map(b=>stateOf(b.id));$('brN').textContent=BRm.length?BRm.length+' ':'';
   $('prog').innerHTML=`<div><b>${all.filter(s=>s==='נשלח למשרד').length}</b><span class="sm">נשלחו למשרד</span></div><div><b>${all.filter(s=>s==='בתהליך').length}</b><span class="sm">בתהליך</span></div><div><b>${all.filter(s=>s==='לא נסקר').length}</b><span class="sm">לא נסקרו</span></div>`;
 }
@@ -471,11 +486,11 @@ function renderList(){
 let cur=null,pane='pId';
 function openBr(id){cur=id;rec(id);save();$('vList').hidden=true;$('vBr').hidden=false;$('tabs').hidden=false;$('back').style.display='block';
   $('tt').textContent=DB[id].f['1.2']||id;$('ts').textContent=id;go('pId')}
-function closeBr(){cur=null;$('vBr').hidden=true;$('tabs').hidden=true;$('vList').hidden=false;$('back').style.display='none';$('tp').hidden=true;
+function closeBr(){cur=null;$('vBr').hidden=true;$('tabs').hidden=true;$('vList').hidden=false;$('back').style.display='none';$('tp').hidden=true;$('tpf').hidden=true;
   $('tt').textContent='סקירה מוקדמת של גשרים – חיפה';$('ts').textContent='SM-MA-HA-26-013 · טופס מהדורה 2.1';renderList();scrollTo(0,0)}
 function go(p){pane=p;document.querySelectorAll('.pane').forEach(e=>e.classList.toggle('on',e.id===p));
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));renderPane();scrollTo(0,0)}
-function head(){const r=DB[cur],c=calc(r);const tp=$('tp');tp.hidden=false;tp.className='pill '+pcls(c.P);tp.textContent=c.P?(c.P+(c.S!=null?' · '+c.S:'')+(c.red?' · 🚩':'')):(c.red?'🚩 דגל אדום':'טרם חושב');
+function head(){const r=DB[cur],c=calc(r);const tp=$('tp');tp.hidden=false;tp.className='pill '+pcls(c.P);tp.textContent=c.P?(c.P+(c.S!=null?' · '+c.S:'')):'טרם חושב';$('tpf').hidden=!c.red;
   const dots={pId:!r.idOk,pCo:c.ck.slice(0,5).some(x=>x[1]),pFl:c.ck.slice(-2).some(x=>x[1]),pPh:false,pSc:false};
   document.querySelectorAll('#tabs button').forEach(b=>{b.querySelector('.dt')?.remove();if(dots[b.dataset.p])b.insertAdjacentHTML('beforeend','<span class="dt"></span>')})}
 function renderPane(){lockBar();({pId:rId,pCo:rCo,pFl:rFl,pPh:rPh,pSc:rSc})[pane]();head()}
@@ -560,6 +575,7 @@ function sendHtml(r,c){
     <p class="sm">${conn==='on'?'יש חיבור: הגשר יגיע למשרד מיד.':'אין חיבור כרגע: הגשר יישמר בטלפון ויישלח אוטומטית כשיהיה חיבור.'}</p></div>`}
 function rSc(){const r=DB[cur],c=calc(r);
   $('pSc').innerHTML=sendHtml(r,c)+`<div class="big f3"><div class="flg ${c.red?'on':'off'}" title="${c.red?'יש דגל אדום':'אין דגל אדום'}"><span class="sm">${c.red?'דגל אדום':'אין דגל'}</span><b>🚩</b></div><div class="${pcls(c.P)}"><span class="sm" style="color:inherit">דרגת עדיפות P</span><b>${c.P||'—'}</b></div><div><span class="sm">ציון דחיפות S</span><b>${c.S??'—'}</b></div></div>
+  <div class="sec gnote"><h3>הערת סוקר כללית</h3><textarea id="gn" rows="3" placeholder="הערה כללית על הגשר (לא חובה). תופיע בטבלת המעקב במשרד."${canEdit(cur)?'':' readonly'}>${esc(r.gn||'')}</textarea></div>
   <div class="sec"><h3>בקרת שלמות <span class="${c.full?'good':'bad'}" style="font-size:15px">${c.full?'שלם':'חסרים נתונים'}</span></h3><ul class="chk">${c.ck.map(([t,v,p])=>`<li><span>${t}</span>${v?`<button class="del bad okro" data-go="${p}">${v} – לתיקון</button>`:'<span class="good">0</span>'}</li>`).join('')}</ul></div>
   <div class="sec"><h3>שלב 1 – דרגת עדיפות</h3><table>
    <tr><td>החומרה הגבוהה אחרי הפחתה לפי חשיבות</td><td class="n">${c.c16||'—'}</td></tr>
@@ -661,6 +677,7 @@ $('pCo').addEventListener('focusout',e=>{const t=e.target;if(t.dataset.df==='t')
 $('pFl').addEventListener('click',e=>{const b=e.target.closest('[data-v]'),s=e.target.closest('[data-fl]');if(b&&s){set(r=>{r.fl[s.dataset.fl]=b.dataset.v});rFl()}});
 $('pFl').addEventListener('change',e=>{const t=e.target;if(!t.dataset.flp||!t.files[0])return;const i=t.dataset.flp;
   shrink(t.files[0],d=>{const k=cur+'|f|'+i+'|'+Date.now();putPh(k,d);set(r=>{r.fl.ph=r.fl.ph||{};(r.fl.ph[i]=r.fl.ph[i]||[]).push(k)});rFl()})});
+$('pSc').addEventListener('input',e=>{if(e.target.id==='gn')set(r=>{r.gn=e.target.value})});
 $('pFl').addEventListener('input',e=>{const t=e.target;if(t.dataset.fd)set(r=>{(r.fl.d=r.fl.d||{})[t.dataset.fd]=t.value});if(t.dataset.rp)set(r=>{r.rp[t.dataset.rp]=t.value})});
 $('pPh').addEventListener('change',e=>{const t=e.target;if(!t.dataset.gp||!t.files[0])return;const g=t.dataset.gp;shrink(t.files[0],d=>{const k=cur+'|g|'+g;putPh(k,d);set(r=>{r.gp[g]=k});rPh()})});
 $('pSc').addEventListener('click',async e=>{const t=e.target;
@@ -686,6 +703,26 @@ $('cpDef').addEventListener('click',()=>{const rows=[['מספר מבנה','מס�
 renderList();
 // התקנה כאפליקציה ועבודה בלי קליטה
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// ===== מפת הגשרים (0.9.2): סיכה אפורה = לא נשלח למשרד; נשלח = צבע לפי חשיבות I (כמו מפת My Maps) =====
+const IMP_COL={1:'#d93025',2:'#f2c200',3:'#1e8e3e'};let LMAP=null,LLAY=null;const LF=()=>window.L; // האפליקציה משתמשת בשם L לדבר אחר
+function loadLeaflet(){if(window.L)return Promise.resolve();return new Promise((ok,no)=>{const c=document.createElement('link');c.rel='stylesheet';c.href='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css';document.head.appendChild(c);
+  const j=document.createElement('script');j.src='https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js';j.onload=ok;j.onerror=()=>no(new Error('אין חיבור לטעינת המפה'));document.head.appendChild(j)})}
+function pinIcon(col,red){return LF().divIcon({className:'',iconSize:[22,30],iconAnchor:[11,29],popupAnchor:[0,-26],
+  html:`<svg class="pin" viewBox="0 0 22 30"><path d="M11 29C11 29 2 17.5 2 11a9 9 0 0 1 18 0c0 6.5-9 18-9 18z" fill="${col}" stroke="#0007" stroke-width="1.2"/><circle cx="11" cy="11" r="3.6" fill="#fff"/></svg>${red?'<span style="position:absolute;top:-12px;right:-12px;font-size:15px">🚩</span>':''}`})}
+function mapItems(){return BR.map(b=>{const r=DB[b.id],pre=(INV.pre||{})[b.id]||{},f=Object.assign({},pre,(r&&r.f)||{});const p=navLL({f});if(!p)return null;
+  const sent=!!(r&&r.closed),c=started(r)?calc(r):null,I=+(f['ס-7']||0);return{b,p,sent,c,col:sent?(IMP_COL[I]||'#5f6b7a'):'#9e9e9e'}}).filter(Boolean)}
+async function openMap(){$('mapV').hidden=false;try{await loadLeaflet()}catch(e){$('mapBox').innerHTML='<p class="sm" style="padding:16px">'+e.message+'</p>';return}
+  if(!LMAP){LMAP=LF().map('mapBox',{zoomControl:true}).setView([32.79,35.0],12);
+    LF().tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(LMAP);LLAY=LF().layerGroup().addTo(LMAP)}
+  LLAY.clearLayers();const it=mapItems(),pts=[];
+  it.sort((a,b)=>a.sent-b.sent).forEach(o=>{const red=o.sent&&o.c&&o.c.red;const m=LF().marker([o.p.lat,o.p.lon],{icon:pinIcon(o.col,red),zIndexOffset:o.sent?1000:0}).addTo(LLAY);
+    m.bindPopup(`<b>${esc(o.b.n)}</b><br><span dir="ltr">${esc(o.b.id)}</span><br>${o.sent?'נשלח למשרד':stateOf(o.b.id)}${o.c&&o.c.P?' · '+o.c.P+(o.c.S!=null?' · S '+o.c.S:''):''}${red?' · 🚩':''}<br><button class="btn" data-open="${esc(o.b.id)}">פתיחת הגשר</button>`);pts.push([o.p.lat,o.p.lon])});
+  $('mapN').textContent=it.filter(o=>o.sent).length+' נשלחו מתוך '+it.length+' על המפה';
+  setTimeout(()=>{LMAP.invalidateSize();if(pts.length)LMAP.fitBounds(pts,{padding:[24,24],maxZoom:15})},50)}
+$('mapOpen').addEventListener('click',openMap);
+$('mapClose').addEventListener('click',()=>{$('mapV').hidden=true});
+$('mapBox').addEventListener('click',e=>{const t=e.target.closest('[data-open]');if(t){$('mapV').hidden=true;openBr(t.dataset.open)}});
 }
 </script>
 </body>
