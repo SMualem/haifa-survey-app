@@ -43,7 +43,7 @@ h2{font-size:20px;margin:22px 0 8px}
 </style>
 <div class="top"><div class="in">
   <button class="back" id="back" aria-label="חזרה לרשימה">→</button>
-  <div class="t"><b id="tt">סקירה מוקדמת של גשרים – חיפה</b><span class="sm" id="ts">SM-MA-HA-26-013 · טופס מהדורה 2.1</span></div>
+  <div class="t"><b id="tt">סקירה מוקדמת של גשרים – חיפה</b><span class="sm" id="ts">SM-MA-HA-26-013 · טופס מהדורה 2.2</span></div>
   <span class="bdg"><span class="rfl" id="tpf" hidden title="דגל אדום">🚩</span><span class="pill" id="tp" hidden></span></span>
 </div><div class="conn" id="conn">מתחבר למשרד…</div></div>
 <style>
@@ -106,7 +106,7 @@ h2{font-size:20px;margin:22px 0 8px}
   </div>
   <p class="sm" id="cpMsg" aria-live="polite"></p>
   <p class="sm">הרשימה: <span id="brN"></span>מבנים מגיליון "מצאי גשרים" שבטופס האקסל (מתעדכנת מהמשרד). כל שינוי נשמר בטלפון ונשלח למשרד כשיש חיבור. גשר שנסגר נשמר במשרד כקובץ אקסל נפרד בתיקייה "סקירות".</p>
-  <p class="sm" id="ver">גרסה 0.9.3</p>
+  <p class="sm" id="ver">גרסה 0.9.4</p>
 </section>
 
 <!-- BRIDGE -->
@@ -265,7 +265,7 @@ const EXT=['A','B','C','D','E'],EXA={A:0,B:0,C:.1,D:.3,E:.7};
 const EXL={A:'ללא נזק משמעותי',B:'עד 5%',C:'5%–20%',D:'20%–50%',E:'מעל 50%'};
 const extOk=(s,e)=>!!e&&EXT.includes(e)&&!(e==='A'&&s>1);
 const MP=[null,['שגרתי','שגרתי','שגרתי'],['שגרתי','שגרתי','שגרתי'],['טווח קצר','טווח קצר','שגרתי'],['מיידי','טווח קצר','טווח קצר'],['מיידי','מיידי','מיידי']];
-const SDIV=1.2*1.1*1.5*1.1; // מכפלת המקדמים המקסימליים (K_u 1.32 × K_s 1.65) – S בסולם 0–100
+const SDIV=1.1*1.05*1.15*1.05; // מהדורה 2.2: מכפלת המקדמים המקסימליים (K_u 1.155 × K_s 1.2075 = 1.395) – S בסולם 0–100
 const FLAGS=['עיוות, שקיעה או הטיה שנראים בעין במבנה העליון או בנציבים','מיסעה שזזה מהסמך או לא יושבת עליו','חתירה שחושפת יסוד','בטון או חלקים שעלולים ליפול על כביש, מדרכה או מסילה פעילים','סכנה בטיחותית','מקרה אחר שלא ברשימה (חובה לתאר)'];
 const ALERT_TO='roee@smeng.co.il ול-EDENAB@SMENG.CO.IL';
 const GP=[['P1','מבט כללי 1 – המבנה כולו מצד אחד, עם הסביבה (התמונה המובילה)',1,1],['P2','מבט כללי 2 – המבנה כולו מהצד השני',1,1],['P3','חזית 1',1,1],['P4','חזית 2',1,1],['P5','המשך חזית – בגשר ארוך',1,0],['P6','נציב קצה טיפוסי, מרחוק',1,0],['P7','נציב ביניים טיפוסי, אם קיים',1,0],['P8','מבט על המיסעה לאורך הגשר',1,0],['P9','מעקה טיפוסי',1,1],['P10','פנים המבנה – תמונה פנימית של התא',0,1]];
@@ -440,10 +440,10 @@ function calc(r){
   const Dimp=Iv?50*(3-Iv):null;
   const pv=[num(f['10.1']),num(f['10.2'])].filter(v=>v!=null),prev=pv.length>0;
   const Dprev=prev?100-Math.min(...pv):Dcond;
-  const kprev=prev?1:1.2,nv=comps.slice(0,9).filter(c=>c.st==='לא נראה').length,knv=nv>=2?1.1:1,Ku=kprev*knv;
+  const kprev=prev?1:1.1,nv=comps.slice(0,9).filter(c=>c.st==='לא נראה').length,knv=nv>=2?1.05:1,Ku=kprev*knv;
   const s5=num(f['ס-5']);
-  const kf=f['ס-6']==='כן'?1.5:s5==null?1:s5<=1000?1.3:s5<=3000?1.1:1;
-  const y=num(f['3.1']),ka=y==null?1.05:y<1980?1.1:1,Ks=kf*ka;
+  const kf=f['ס-6']==='כן'?1.15:s5==null?1:s5<=1000?1.1:s5<=3000?1.05:1;
+  const y=num(f['3.1']),ka=y==null?1.025:y<1980?1.05:1,Ks=kf*ka;
   const S=(Dcond!=null&&Dimp!=null&&Dprev!=null)?Math.round((.5*Dcond+.25*Dimp+.25*Dprev)*Ku*Ks/SDIV*10)/10:null;
   const ck=[
     ['רכיבים שלא נבחר להם מצב',comps.filter(c=>!c.st).length,'pCo'],
@@ -487,7 +487,7 @@ let cur=null,pane='pId';
 function openBr(id){cur=id;rec(id);save();$('vList').hidden=true;$('vBr').hidden=false;$('tabs').hidden=false;$('back').style.display='block';
   $('tt').textContent=DB[id].f['1.2']||id;$('ts').textContent=id;go('pId')}
 function closeBr(){cur=null;$('vBr').hidden=true;$('tabs').hidden=true;$('vList').hidden=false;$('back').style.display='none';$('tp').hidden=true;$('tpf').hidden=true;
-  $('tt').textContent='סקירה מוקדמת של גשרים – חיפה';$('ts').textContent='SM-MA-HA-26-013 · טופס מהדורה 2.1';renderList();scrollTo(0,0)}
+  $('tt').textContent='סקירה מוקדמת של גשרים – חיפה';$('ts').textContent='SM-MA-HA-26-013 · טופס מהדורה 2.2';renderList();scrollTo(0,0)}
 function go(p){pane=p;document.querySelectorAll('.pane').forEach(e=>e.classList.toggle('on',e.id===p));
   document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));renderPane();scrollTo(0,0)}
 function head(){const r=DB[cur],c=calc(r);const tp=$('tp');tp.hidden=false;tp.className='pill '+pcls(c.P);tp.textContent=c.P?(c.P+(c.S!=null?' · '+c.S:'')):'טרם חושב';$('tpf').hidden=!c.red;
@@ -587,8 +587,8 @@ function rSc(){const r=DB[cur],c=calc(r);
    <tr><td>PIav</td><td class="n">${fx(c.PIav)}</td></tr><tr><td>PIcrit</td><td class="n">${fx(c.PIcrit)}</td></tr>
    <tr><td>D_cond</td><td class="n">${fx(c.Dcond)}</td></tr><tr><td>D_imp</td><td class="n">${fx(c.Dimp,0)}</td></tr>
    <tr><td>D_prev${c.prev?'':' (אין סקירה קודמת = D_cond)'}</td><td class="n">${fx(c.Dprev)}</td></tr>
-   <tr><td>K_u = k_prev × k_nv (${fx(c.kprev,2)} × ${fx(c.knv,2)})</td><td class="n">${fx(c.Ku,2)}</td></tr>
-   <tr><td>K_s = k_fault × k_age (${fx(c.kf,2)} × ${fx(c.ka,2)})</td><td class="n">${fx(c.Ks,3)}</td></tr>
+   <tr><td>K_u = k_prev × k_nv (${fx(c.kprev,2)} × ${fx(c.knv,2)})</td><td class="n">${fx(c.Ku,3)}</td></tr>
+   <tr><td>K_s = k_fault × k_age (${fx(c.kf,2)} × ${fx(c.ka,3)})</td><td class="n">${fx(c.Ks,3)}</td></tr>
    <tr><td><b>S</b></td><td class="n">${c.S??'—'}</td></tr></table>
    ${c.nv12?'<p class="warn">נדרשת בדיקה חוזרת: רכיב 1 או 2 לא נראה.</p>':''}</div>
   <div class="sec"><h3>דירוג הרכיבים</h3><div class="grid15">${c.comps.map(x=>`<div><b>${esc(x.rt==='לא רלוונטי'?'ל"ר':x.rt==='לא נראה'?'ל"נ':x.rt||'—')}</b>${x.n}</div>`).join('')}</div></div>
@@ -692,7 +692,7 @@ $('pSc').addEventListener('click',async e=>{const t=e.target;
 // ===== export =====
 const SUMH=['מספר מבנה','שם מבנה','תאריך','סוקר','מצב הטופס','C','I','דגל אדום','P','S','PIav','PIcrit','D_cond','D_imp','D_prev','K_u','K_s','בדיקה חוזרת','שנת בנייה','מרחק מההעתק',...CO.map(c=>'רכיב '+c[0])];
 const r1=v=>v==null?'':Math.round(v*10)/10;
-function sumRow(id){const r=DB[id],c=calc(r),f=r.f;return[id,f['1.2'],f['ס-1'],f['ס-2'],c.full?'שלם':'חסרים נתונים',c.C,c.Iv??'',c.red?'כן':'לא',c.P,c.S??'',r1(c.PIav),r1(c.PIcrit),r1(c.Dcond),c.Dimp??'',r1(c.Dprev),c.Ku,Math.round(c.Ks*1000)/1000,c.nv12?'כן':'לא',f['3.1']||'',f['ס-5']||'',...c.comps.map(x=>x.rt||'')]}
+function sumRow(id){const r=DB[id],c=calc(r),f=r.f;return[id,f['1.2'],f['ס-1'],f['ס-2'],c.full?'שלם':'חסרים נתונים',c.C,c.Iv??'',c.red?'כן':'לא',c.P,c.S??'',r1(c.PIav),r1(c.PIcrit),r1(c.Dcond),c.Dimp??'',r1(c.Dprev),Math.round(c.Ku*1000)/1000,Math.round(c.Ks*1000)/1000,c.nv12?'כן':'לא',f['3.1']||'',f['ס-5']||'',...c.comps.map(x=>x.rt||'')]}
 const tsv=rows=>rows.map(r=>r.map(v=>{v=String(v??'');return /[\t\n"]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}).join('\t')).join('\n');
 async function copy(rows,msg,head1){const txt=tsv(head1?[SUMH,...rows]:rows);try{await navigator.clipboard.writeText(txt);$(msg).textContent=`הועתקו ${rows.length-(head1?0:1)} שורות. אפשר להדביק באקסל.`}catch(e){$(msg).textContent='הדפדפן חסם את ההעתקה.'}}
 $('cpSum').addEventListener('click',()=>{const ids=BR.filter(b=>started(DB[b.id])).map(b=>b.id);copy(ids.map(sumRow),'cpMsg',true)});
